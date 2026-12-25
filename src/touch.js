@@ -1,0 +1,15 @@
+// Thumbs instead of keys. Left: a stick, forward and back, up and down for the head. Right: flick to strike that way, hold to cut; a pad to guard, slid to the side to guard.
+const el=(c,p,h='')=>{const e=document.createElement('div');e.className=c;e.innerHTML=h;p.append(e);return e;};
+export const COARSE=()=>matchMedia('(pointer:coarse)').matches||new URLSearchParams(location.search).has('touch');
+export class Touch{
+  constructor(on){this.on=on;Object.assign(this,{move:0,stance:1,push:false,atk:false,guard:false,hook:false,lane:null});if(!on)return;document.body.classList.add('touch');
+    const b=this.b=el('thumbs',document.body),L=el('zone left',b),R=el('zone right',b),st=this.st=el('stick',b,'<i></i>'),nub=st.firstChild,P=(c,t)=>el('pad '+c,b,`<b>${t}</b>`),push=P('push','တွန်း'),guard=P('guard','ကာ'),hook=P('hook','ချွန်း');
+    const track=(e,down,move,up)=>{e.addEventListener('pointerdown',q=>{q.preventDefault();q.stopPropagation();try{e.setPointerCapture(q.pointerId);}catch{}e.on=q.pointerId;e.x=q.clientX;e.y=q.clientY;e.t=performance.now();e.classList.add('down');down?.(q);});e.addEventListener('pointermove',q=>{if(e.on===q.pointerId)move?.(q.clientX-e.x,q.clientY-e.y);});for(const n of['pointerup','pointercancel'])e.addEventListener(n,q=>{if(e.on!==q.pointerId)return;e.on=null;e.classList.remove('down');up?.(q.clientX-e.x,q.clientY-e.y);});};
+    const lane=(x,y,min=16)=>{if(Math.hypot(x,y)<min)return false;this.lane=y<-Math.abs(x)*.8?0:x<0?1:2;return true;};
+    track(L,q=>{st.style.left=q.clientX+'px';st.style.top=q.clientY+'px';},(x,y)=>{const r=Math.hypot(x,y),k=Math.min(1,46/(r||1));nub.style.transform=`translate(${x*k}px,${y*k}px)`;this.move=x>16?1:x<-16?-1:0;this.stance=y<-24?2:y>24?0:1;},()=>{nub.style.transform='';this.move=0;this.stance=1;st.style.left=st.style.top='';});
+    let hold=0;track(R,()=>{clearTimeout(hold);hold=setTimeout(()=>{this.atk=true;R.held=true;},230);},(x,y)=>lane(x,y),(x,y)=>{clearTimeout(hold);if(R.held){R.held=false;this.atk=false;return;}lane(x,y);const at=()=>{this.atk=true;setTimeout(()=>{this.atk=false;},90);};setTimeout(at,20);});
+    track(guard,()=>{this.guard=true;},(x,y)=>lane(x,y,12),()=>{this.guard=false;});track(push,()=>{this.push=true;},null,()=>{this.push=false;});track(hook,()=>{this.hook=true;},null,()=>{this.hook=false;});
+    b.addEventListener('contextmenu',e=>e.preventDefault());}
+  show(v){this.b?.classList.toggle('on',v);if(!v)Object.assign(this,{move:0,stance:1,push:false,atk:false,guard:false,hook:false});}
+  // the same advice, in the words of whoever holds a phone
+  say(t){if(!this.on)return t;const W={D:'▶',A:'◀',W:'▲',S:'▼',Space:'တွန်း',F:'ချွန်း',K:'ကာ',J:'ထိုး',R:'ဆင်လဲ'};return t.replace(/<kbd>(\w+)<\/kbd>/g,(m,k)=>W[k]?`<kbd>${W[k]}</kbd>`:m).replace(/mouse ကို အဲဒီဘက်ရွှေ့ပြီး ညာကလစ်ဖိ ကာပါ/,'ကာခလုတ်ကို ဖိပြီး အဲဒီဘက် ပွတ်ဆွဲပါ').replace(/ဘက်ကို mouse ရွှေ့ပြီး ဘယ်ကလစ် ထိုးပါ/,'ဘက်ကို ညာလက်မနဲ့ ပွတ်ထိုးပါ').replace(/<kbd>တွန်း<\/kbd> နှိပ်ပြီး/,'မျက်နှာပြင်ကို ထိပြီး');}}

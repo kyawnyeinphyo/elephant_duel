@@ -1,6 +1,8 @@
 # ဆင်စီးချင်း (Elephant Duel)
 
-ရှေးမြန်မာဘုရင်များ၏ ဆင်စီးချင်းထိုးပွဲကို အခြေခံသော three.js ဂိမ်း။ **အခန်း ၄ — ကျိုးသောအစွယ်** (၁၅၅၂၊ ဘုရင့်နောင် နှင့် သမိန်ထော) ကို အစအဆုံး ကစားနိုင်သည်။ လေ့ကျင့်ပွဲ သုံးဆင့်လည်း ပါသည်။ keyboard နှင့် mouse လိုသည်။ ကျန်အခန်းများနှင့် ဖုန်း မပါသေး။
+ရှေးမြန်မာဘုရင်များ၏ ဆင်စီးချင်းထိုးပွဲကို အခြေခံသော three.js ဂိမ်း။ ၁၂၉၆ မှ ၁၅၉၃ အထိ **အခန်း ၆ ခန်း** ကို အစအဆုံး ကစားနိုင်ပြီး လေ့ကျင့်ပွဲ သုံးဆင့် ပါသည်။ keyboard နှင့် mouse၊ သို့မဟုတ် ဖုန်းလက်မခလုတ်ဖြင့် ကစားသည်။ ဖုန်းအစစ်တွင် မစမ်းရသေး။
+
+![ခေါင်းစဉ်](docs/img/play-title.jpg)
 
 ```bash
 npm install
@@ -22,12 +24,15 @@ npm run dev
 | `src/mind.js` | ပြိုင်ဘက် AI |
 | `src/game.js` | ကစားမှု၊ ခလုတ်၊ ကင်မရာ |
 | `src/rig.js` | ဆင်နှင့် ဘုရင် လှုပ်ရှားမှု |
-| `src/chapter4.js` | အခန်း ၄ ၏ စာသား၊ ရွေးချယ်မှု၊ ကင်မရာနေရာ |
+| `src/chapter1.js` … `chapter6.js` | အခန်းတစ်ခန်းစီ၏ စာသားနှင့် ရွေးချယ်မှု |
+| `src/eve.js` `src/places.js` | အခန်းများ မျှသုံးသော မြင်ကွင်း၊ နေရာတစ်ခုစီ၏ အလင်း |
+| `src/bouts.js` | ကျန်စီးချင်းများနှင့် ပြိုင်ဘက်အကျင့် |
 | `src/htaw.js` | ၁၅၅၂ စီးချင်း၏ အဆင့်သုံးဆင့်နှင့် သမိန်ထော၏ အကျင့် |
 | `src/tale.js` `src/camp.js` | စကားပြောမျက်နှာပြင်၊ ညစခန်း |
-| `src/hud.js` `src/sound.js` | မျက်နှာပြင်၊ အသံ |
+| `src/hud.js` `src/skin.js` `src/touch.js` | မျက်နှာပြင်၊ ပေရွက်ယွန်းပုံစံ၊ ဖုန်းခလုတ် |
+| `src/sound.js` | အသံ |
 | `src/stage.js` | မြေပြင်၊ တပ်၊ ဆင်တော် |
 
-မျှတမှုစစ်ရန် `node tools/bouts.mjs`၊ အခန်း ၄ အတွက် `node tools/bouts.mjs 200 1552`။ ခလုတ်အစစ်ဖြင့် ကစားစစ်ပြီး fps တိုင်းရန် `node tools/play.mjs`၊ အခန်းတစ်ခန်းလုံးအတွက် `node tools/story.mjs <ပုံသိမ်းမည့် folder>`။ မြင်ကွင်းတစ်ခုချင်း ကြည့်ရန် `/?beat=camp&still=1`။ AI ချင်း တိုက်ပြရန် `/?demo=1&level=2`။
+မျှတမှုစစ်ရန် `node tools/bouts.mjs`၊ စီးချင်းတစ်ပွဲအတွက် `node tools/bouts.mjs 100 1584` (1296၊ 1410၊ 1415၊ 1552၊ 1584၊ 1593a၊ 1593b)။ ခလုတ်အစစ်ဖြင့် ကစားစစ်ပြီး fps တိုင်းရန် `node tools/play.mjs`၊ အခန်းတစ်ခန်းလုံးအတွက် `node tools/story.mjs <ပုံသိမ်းမည့် folder> ch=1`။ ဖုန်းခလုတ်အတွက် `node tools/phone.mjs`၊ အသံအတွက် `node tools/sound.mjs`။ မြင်ကွင်းတစ်ခုချင်း ကြည့်ရန် `/?beat=camp&still=1`။ AI ချင်း တိုက်ပြရန် `/?demo=1&level=2`။
 
 Model ပြန်ဆောက်ရန် (Blender 5.1): `blender -b -P blender/elephant.py`၊ `warrior.py`၊ `extras.py`။ စစ်ရန် `python blender/check.py`၊ ဆင်အချိုးအစား စစ်ရန် `python blender/shape.py`။ ပုံရိုက်ရန် `node tools/shot.mjs docs/img duel="c=duel&still=1@1920x1080"`။

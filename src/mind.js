@@ -29,7 +29,10 @@ export class Mind{
     else{i.atk=false;const danger=this.g&&!this.g.idle;if(mayHit&&!danger&&(this.atkT<=0||(chance&&this.atkT<L.every*.75))){
         this.atkT=L.every*(.5+R());i.guard=false;this.cut=false;if(me.guard)this.atkT=.03;else if(o.guard&&R()<L.hook){i.hook=true;}else{let l=Math.floor(R()*3);if(o.guard&&l===o.lane&&R()<L.see)l=(l+1+(R()<.5))%3;if(o.open>.9||o.kneel>1||R()<.12){l=0;this.cut=true;}i.lane=l;i.atk=true;}this.g=null;}
       else if(this.g){i.lane=this.g.lane;i.guard=this.g.late?(o.act?.t||0)+L.react>MOVES[o.act?.k||'thrust'].dur-.13:true;}else i.guard=false;}
-    return i;}}
+    this.extra(d,o,me,i,dt);return i;}
+  // orders with the fans, and a second mount, where the bout has them
+  extra(d,o,me,i,dt){const L=this.L,R=this.R;i.fan=0;i.swap=false;if(d.host&&L.fan){this.fT=(this.fT??2+R()*4)-dt;if(this.fT<0&&!me.fanT){this.fT=R()*L.fan;const h=d.host[this.id];i.fan=me.ring>1.2||me.sta<34||h<30?3:R()<.45?2:1;}}
+    if(me.spare>0){if(d.phase==='far'&&(me.sta<42||me.swap))i.swap=true;else if(d.phase==='lock'&&me.sta<(L.quit??18)&&!o.open)i.move=-1;}}}
 // Simple hands for checking that no thoughtless habit wins
 export class Masher{constructor(id){this.id=id;this.t=0;this.i={...IDLE,move:1};}think(d,dt){this.t+=dt;const n=Math.floor(this.t*7);this.i.atk=n%2===0;this.i.push=n%2===0;this.i.lane=Math.floor(this.t/1.1)%3;return this.i;}}
 export class Turtle{constructor(id){this.id=id;this.t=0;this.i={...IDLE,guard:true};}think(d,dt){this.t+=dt;this.i.lane=Math.floor(this.t/.9)%3;return this.i;}}
