@@ -1,0 +1,28 @@
+// Everything written over the picture.
+import {BEAT,breathLen} from './duel.js';
+const el=(t,c,p,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;p?.append(e);return e;};
+const WEDGE=[[-150,-30],[158,232],[-52,22]].map(([a,b])=>{const P=(r,d)=>[r*Math.cos(d*Math.PI/180),r*Math.sin(d*Math.PI/180)].map(x=>x.toFixed(1)).join(' ');return r=>`M${P(20,a)}A20 20 0 0 1 ${P(20,b)}L${P(r,b)}A${r} ${r} 0 0 0 ${P(r,a)}Z`;});
+WEDGE[1]=r=>{const P=(r,d)=>[r*Math.cos(d*Math.PI/180),r*Math.sin(d*Math.PI/180)].map(x=>x.toFixed(1)).join(' ');return `M${P(20,98)}A20 20 0 0 1 ${P(20,202)}L${P(r,202)}A${r} ${r} 0 0 0 ${P(r,98)}Z`;};
+WEDGE[2]=r=>{const P=(r,d)=>[r*Math.cos(d*Math.PI/180),r*Math.sin(d*Math.PI/180)].map(x=>x.toFixed(1)).join(' ');return `M${P(20,-22)}A20 20 0 0 1 ${P(20,82)}L${P(r,82)}A${r} ${r} 0 0 0 ${P(r,-22)}Z`;};
+const dial=c=>`<svg viewBox="-40 -40 80 80" class="dial ${c}">${[0,1,2].map(i=>`<path class="z" d="${WEDGE[i](32)}"/><path class="f" d="${WEDGE[i](32)}"/>`).join('')}</svg>`;
+const BARS=[['life','အသက်'],['sta','အား'],['nerve','စိတ်'],['tusk','အစွယ်']];
+const ST=['နိမ့်','လယ်','မြင့်'];
+export class Hud{
+  constructor(){const h=this.h=el('div','hud',document.body);
+    this.side=[0,1].map(i=>{const s=el('section','side '+(i?'foe':'me'),h);el('h2','',s,i?'ပြိုင်ဘက်မင်း':'သင့်မင်း');const b={};for(const [k,n] of BARS){const r=el('div','bar '+k,s);el('span','',r,n);const t=el('i','',r);b[k]={lag:el('u','',t),now:el('b','',t),r,v:100};}return b;});
+    this.dials=[0,1].map(i=>{const d=el('div','dialbox',h,dial(i?'foe':'me'));return {d,z:[...d.querySelectorAll('.z')],f:[...d.querySelectorAll('.f')]};});
+    const m=this.mid=el('div','mid',h);this.lad=[0,1].map(i=>{const l=el('div','ladder '+(i?'foe':'me'),m);return [2,1,0].map(s=>[s,el('span','',l,ST[s])]);});
+    m.insertBefore(el('div','breath',null,`<svg viewBox="-50 -50 100 100"><circle class="win" r="40"/><circle class="ring" r="40"/><circle class="core" r="14"/></svg><kbd>Space</kbd>`),m.lastChild);this.ring=m.querySelector('.ring');this.core=m.querySelector('.core');this.win=m.querySelector('.win');this.br=m.querySelector('.breath');
+    this.msg=el('div','msg',h);this.hint=el('div','hint',h);this.veil=el('div','veil',document.body);this.show(false);}
+  show(v){this.h.classList.toggle('on',v);}
+  word(t,c=''){const e=el('span',c,this.msg,t);while(this.msg.children.length>3)this.msg.firstChild.remove();setTimeout(()=>e.remove(),1300);}
+  tip(t){if(this.tipT!==t){this.tipT=t;this.hint.innerHTML=t;this.hint.classList.toggle('on',!!t);}}
+  update(d,at,dt){const near=d.reach();
+    d.f.forEach((f,i)=>{for(const [k] of BARS){const b=this.side[i][k],x=Math.max(0,f[k]);b.now.style.width=x+'%';b.v=x>b.v?x:Math.max(x,b.v-dt*22);b.lag.style.width=b.v+'%';b.r.classList.toggle('low',x<28);}
+      const D=this.dials[i],p=at[i];D.d.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;D.d.style.opacity=p.on&&near&&!d.end?1:0;
+      for(let l=0;l<3;l++){const a=f.act&&f.act.lane===l;D.z[l].setAttribute('class','z'+(f.guard&&f.lane===l?' guard':f.lane===l?' at':''));const u=a?Math.min(1,f.act.t/({thrust:.5,cut:.9,hook:.6})[f.act.k]):0;D.f[l].setAttribute('class','f'+(a?' go '+f.act.k:''));D.f[l].style.transform=`scale(${a?.62+.38*u:0})`;}
+      D.d.classList.toggle('broken',f.open>0||f.stag>0);
+      for(const [s,e] of this.lad[i])e.className=(f.st===s&&!f.mt?'on ':'')+(f.mt&&f.to===s?'to ':'')+(f.st===s&&f.mt?'from':'');});
+    const me=d.f[0],s=Math.min(me.breath,1-me.breath)*breathLen(me),lock=d.phase==='lock'&&!d.end;this.mid.classList.toggle('dim',!lock);this.h.classList.toggle('over',!!d.end);const c=1-Math.min(1,s/(breathLen(me)/2));this.ring.setAttribute('r',(18+22*(1-c)*1+0).toFixed(1));this.win.setAttribute('r',(18+22*BEAT/(breathLen(me)/2)).toFixed(1));this.br.classList.toggle('now',s<BEAT&&lock&&!me.cool);}
+  panel(html,on){this.veil.innerHTML=html;this.veil.classList.add('on');for(const b of this.veil.querySelectorAll('button'))b.onclick=()=>on(b.dataset.k);this.veil.querySelector('button')?.focus();}
+  close(){this.veil.classList.remove('on');}}

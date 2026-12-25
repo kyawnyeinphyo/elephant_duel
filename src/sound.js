@@ -1,0 +1,31 @@
+// All sound is made here from oscillators and noise; no recordings.
+export class Sound{
+  constructor(C){const c=this.c=C||new (window.AudioContext||window.webkitAudioContext)();this.out=c.createDynamicsCompressor();this.out.threshold.value=-14;this.vol=c.createGain();this.vol.gain.value=.8;this.out.connect(this.vol).connect(c.destination);
+    const n=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.nz=n;
+    const L=c.sampleRate*1.6|0,ir=c.createBuffer(2,L,c.sampleRate);for(let k=0;k<2;k++){const q=ir.getChannelData(k);for(let i=0;i<L;i++)q[i]=(Math.random()*2-1)*(1-i/L)**4*.5;}this.rv=c.createConvolver();this.rv.buffer=ir;const rg=c.createGain();rg.gain.value=.30;this.rv.connect(rg).connect(this.out);
+    this.crowd=this.bed(520,.9,.0);this.wind=this.bed(260,.5,.035);this.next=c.currentTime+.2;this.beat=0;this.heat=0;}
+  mute(m){this.vol.gain.setTargetAtTime(m?0:.8,this.c.currentTime,.05);}
+  bed(f,q,g){const s=this.c.createBufferSource(),b=this.c.createBiquadFilter(),v=this.c.createGain();s.buffer=this.nz;s.loop=true;b.type='bandpass';b.frequency.value=f;b.Q.value=q;v.gain.value=g;s.connect(b).connect(v).connect(this.out);s.start();return v.gain;}
+  env(g,t,a,p,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);}
+  tone(type,f0,f1,t,a,p,d,wet=1){const c=this.c,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+a+d);this.env(g,t,a,p,d);o.connect(g);g.connect(this.out);if(wet)g.connect(this.rv);o.start(t);o.stop(t+a+d+.05);return o;}
+  hiss(type,f,q,t,a,p,d,wet=1){const c=this.c,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=this.nz;b.type=type;b.frequency.value=f;b.Q.value=q;this.env(g,t,a,p,d);s.connect(b).connect(g);g.connect(this.out);if(wet)g.connect(this.rv);s.start(t,Math.random());s.stop(t+a+d+.05);}
+  drum(t,p=.5,f=78){this.tone('sine',f*1.7,f*.72,t,.004,p,.34);this.hiss('lowpass',900,.5,t,.002,p*.35,.06);}
+  gong(t,p=.2){for(const [m,a,d] of[[1,1,3.2],[1.47,.5,2.4],[2.09,.4,1.8],[2.76,.22,1.2]])this.tone('sine',196*m,195*m,t,.01,p*a,d);}
+  clang(p=.35){const t=this.c.currentTime,f=900+Math.random()*350;for(const [m,a] of[[1,1],[2.32,.6],[3.71,.45],[5.13,.3]])this.tone('triangle',f*m,f*m*.985,t,.002,p*a*.5,.30/m**.3);this.hiss('highpass',4200,.6,t,.001,p*.6,.05);}
+  hit(p=.6){const t=this.c.currentTime;this.tone('sine',170,55,t,.003,p,.16);this.hiss('bandpass',1500,.8,t,.002,p*.5,.09);}
+  whoosh(p=.2){this.hiss('bandpass',760,1.6,this.c.currentTime,.09,p,.16,0);}
+  thud(p=.7){const t=this.c.currentTime;this.tone('sine',90,32,t,.004,p,.5);this.hiss('lowpass',340,.7,t,.004,p*.7,.3);}
+  crack(){const t=this.c.currentTime;this.hiss('highpass',1700,.8,t,.001,.8,.05);this.hiss('bandpass',2600,2,t+.05,.001,.5,.07);this.tone('square',420,120,t,.001,.15,.08);}
+  step(p=.12){const t=this.c.currentTime;this.tone('sine',74,30,t,.004,p,.26);this.hiss('lowpass',260,.7,t,.004,p*.8,.16,0);}
+  trumpet(p=.26,base=1){                                                  // a bull's cry: rasping reed, wide vibrato, open throat
+    const c=this.c,t=c.currentTime,D=1.15,g=c.createGain(),b=c.createBiquadFilter(),b2=c.createBiquadFilter();b.type='bandpass';b.frequency.setValueAtTime(700*base,t);b.frequency.linearRampToValueAtTime(1500*base,t+.3);b.frequency.linearRampToValueAtTime(800*base,t+D);b.Q.value=1.1;b2.type='peaking';b2.frequency.value=2600;b2.gain.value=9;
+    const lf=c.createOscillator(),lg=c.createGain();lf.frequency.value=31;lg.gain.value=38;lf.connect(lg);for(const k of[1,1.012,1.5]){const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(260*base*k,t);o.frequency.exponentialRampToValueAtTime(560*base*k,t+.22);o.frequency.setValueAtTime(560*base*k,t+.6);o.frequency.exponentialRampToValueAtTime(300*base*k,t+D);lg.connect(o.frequency);o.connect(b);o.start(t);o.stop(t+D+.1);}
+    lf.start(t);lf.stop(t+D+.1);this.env(g,t,.07,p,D-.1);b.connect(b2).connect(g);g.connect(this.out);g.connect(this.rv);}
+  growl(p=.3,base=1){const c=this.c,t=c.currentTime,g=c.createGain(),b=c.createBiquadFilter(),D=.75;b.type='lowpass';b.frequency.setValueAtTime(240,t);b.frequency.linearRampToValueAtTime(620,t+.18);b.frequency.linearRampToValueAtTime(180,t+D);for(const [k,d] of[[1,0],[1.02,9],[2.03,-7]]){const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(48*base*k,t);o.frequency.linearRampToValueAtTime(74*base*k,t+.2);o.frequency.linearRampToValueAtTime(40*base*k,t+D);o.detune.value=d;o.connect(b);o.start(t);o.stop(t+D+.1);}this.env(g,t,.06,p,D-.06);b.connect(g);g.connect(this.out);g.connect(this.rv);this.hiss('bandpass',300,.8,t,.08,p*.5,.4);}
+  snort(p=.10){this.hiss('bandpass',420,1.3,this.c.currentTime,.08,p,.32,0);}
+  // the keeper's song: a slow five-note tune, hummed; written for this game
+  hum(){const t=this.c.currentTime+.1,N=[0,3,5,7,5,3,0,-2,0],L=[.7,.5,.5,1.1,.5,.5,.8,.6,1.6];let u=t;N.forEach((n,i)=>{const f=164.8*2**(n/12);for(const [m,p] of[[1,.10],[2,.035],[3,.012]])this.tone('sine',f*m*.985,f*m,u,.10,p,L[i]);u+=L[i];});}
+  night(){const c=this.c;this.crowd.setTargetAtTime(0,c.currentTime,.3);if(c.state!=='running')return;if(this.next<c.currentTime-.5||this.next>c.currentTime+2)this.next=c.currentTime+.1;while(this.next<c.currentTime+.2){const r=Math.random();if(r<.5)for(let i=0;i<4;i++)this.tone('sine',4100+r*500,4080+r*500,this.next+i*.045,.006,.010,.022,0);if(r>.45)this.hiss('highpass',2400+r*2000,1.2,this.next,.001,.02+.05*Math.random(),.025,0);this.next+=.16+Math.random()*.22;}}
+  // war drums: the pattern thickens as the fight heats up
+  update(heat,roar){this.heat+=(heat-this.heat)*.02;const c=this.c;this.crowd.setTargetAtTime(.02+.16*roar,c.currentTime,.25);if(c.state!=='running')return;if(this.next<c.currentTime-.5)this.next=c.currentTime+.1;
+    while(this.next<c.currentTime+.15){const k=this.beat%16,h=this.heat,big=[0,6,10].includes(k),mid=h>.35&&[3,8,12,14].includes(k),small=h>.65&&k%2===1;if(big)this.drum(this.next,.42,k?82:66);else if(mid)this.drum(this.next,.22,120);else if(small)this.drum(this.next,.09,190);if(k===0&&this.beat%64===0)this.gong(this.next,.12);this.beat++;this.next+=.155-.028*h;}}}

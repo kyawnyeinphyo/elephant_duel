@@ -1,0 +1,33 @@
+# ဆင်စီးချင်း (Elephant Duel)
+
+ရှေးမြန်မာဘုရင်များ၏ ဆင်စီးချင်းထိုးပွဲကို အခြေခံသော three.js ဂိမ်း။ **အခန်း ၄ — ကျိုးသောအစွယ်** (၁၅၅၂၊ ဘုရင့်နောင် နှင့် သမိန်ထော) ကို အစအဆုံး ကစားနိုင်သည်။ လေ့ကျင့်ပွဲ သုံးဆင့်လည်း ပါသည်။ keyboard နှင့် mouse လိုသည်။ ကျန်အခန်းများနှင့် ဖုန်း မပါသေး။
+
+```bash
+npm install
+npm run dev
+```
+
+<http://localhost:5250> ကို ဖွင့်ပါ။ Art style ပုံများ: `/?c=duel` `/?c=kings` `/?c=eye` `/?c=low`
+
+| စာရွက် | |
+| --- | --- |
+| [၁ ဇာတ်လမ်း](docs/01-story.md) | အခန်း ၆ ခန်း၊ သမိုင်းကိုးကားချက် |
+| [၂ ဂိမ်းစနစ်](docs/02-mechanics.md) | စီးချင်းအဆင့်၊ တိုင်းတာချက်၊ ခလုတ်၊ အစီအစဉ် |
+| [၃ material](docs/03-materials.md) | ဖိုင်၊ license |
+| [၄ art style](docs/04-art-style.md) | ပုံ၊ အရောင်၊ အလင်း |
+
+| Code | |
+| --- | --- |
+| `src/duel.js` | စည်းမျဉ်း (ပုံမပါ) |
+| `src/mind.js` | ပြိုင်ဘက် AI |
+| `src/game.js` | ကစားမှု၊ ခလုတ်၊ ကင်မရာ |
+| `src/rig.js` | ဆင်နှင့် ဘုရင် လှုပ်ရှားမှု |
+| `src/chapter4.js` | အခန်း ၄ ၏ စာသား၊ ရွေးချယ်မှု၊ ကင်မရာနေရာ |
+| `src/htaw.js` | ၁၅၅၂ စီးချင်း၏ အဆင့်သုံးဆင့်နှင့် သမိန်ထော၏ အကျင့် |
+| `src/tale.js` `src/camp.js` | စကားပြောမျက်နှာပြင်၊ ညစခန်း |
+| `src/hud.js` `src/sound.js` | မျက်နှာပြင်၊ အသံ |
+| `src/stage.js` | မြေပြင်၊ တပ်၊ ဆင်တော် |
+
+မျှတမှုစစ်ရန် `node tools/bouts.mjs`၊ အခန်း ၄ အတွက် `node tools/bouts.mjs 200 1552`။ ခလုတ်အစစ်ဖြင့် ကစားစစ်ပြီး fps တိုင်းရန် `node tools/play.mjs`၊ အခန်းတစ်ခန်းလုံးအတွက် `node tools/story.mjs <ပုံသိမ်းမည့် folder>`။ မြင်ကွင်းတစ်ခုချင်း ကြည့်ရန် `/?beat=camp&still=1`။ AI ချင်း တိုက်ပြရန် `/?demo=1&level=2`။
+
+Model ပြန်ဆောက်ရန် (Blender 5.1): `blender -b -P blender/elephant.py`၊ `warrior.py`၊ `extras.py`။ စစ်ရန် `python blender/check.py`၊ ဆင်အချိုးအစား စစ်ရန် `python blender/shape.py`။ ပုံရိုက်ရန် `node tools/shot.mjs docs/img duel="c=duel&still=1@1920x1080"`။
