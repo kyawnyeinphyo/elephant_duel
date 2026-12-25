@@ -6,17 +6,17 @@ const drift=(p,l,f,dx=.25,dz=0)=>(t,wd)=>({p:v(p[0]+dx*Math.min(t,14)*.25,p[1],p
 // every place the camera can stand; also /?beat=<name>&still=1&ch=<chapter>
 export const SHOTS={
   camp:{set:'night',act:'rest',cam:drift([10.4,1.0,9.4],[2.6,2.35,0],40,-.5)},
-  wash:{set:'night',act:'wash',cam:drift([3.9,1.15,7.6],[.5,1.95,.4],36,-.3)},
-  feed:{set:'night',act:'feed',cam:drift([3.0,1.25,7.2],[3.3,2.0,.4],34,.2)},
-  ring:{set:'night',act:'ring',cam:drift([6.1,1.35,5.7],[3.0,1.95,.5],33,-.2)},
-  song:{set:'night',act:'song',cam:drift([5.5,1.35,6.0],[2.95,1.85,.4],31,-.2)},
+  wash:{set:'night',act:'wash',cam:drift([3.7,1.35,5.7],[.85,1.55,.5],36,-.2)},
+  feed:{set:'night',act:'feed',cam:drift([5.35,1.35,5.9],[3.25,1.75,.3],36,-.2)},
+  ring:{set:'night',act:'ring',cam:drift([5.4,1.72,.8],[2.9,1.6,.5],31,-.1)},
+  song:{set:'night',act:'song',cam:drift([4.3,1.35,5.3],[2.95,1.68,.3],31,-.2)},
   king:{set:'night',act:'king',cam:drift([4.6,1.15,7.4],[4.6,1.38,1.4],31,.15)},
   armies:{set:'field',cam:drift([-27.5,1.0,8.2],[-9,3.3,-2.5],46,.8)},
   foe:{set:'field',cam:drift([8.4,.85,5.6],[15.4,3.7,0],41,.2)},
   steer:{set:'field',cam:drift([-23.6,1.6,6.4],[-15.2,3.6,-.6],38,.3)},
   me:{set:'field',cam:drift([-9.2,1.2,5.4],[-15.2,3.9,0],35,-.2)},
   between:{set:'field',cam:drift([0,1.3,15.5],[0,3.1,-4],50,.3)},
-  home:{set:'night',act:'song',cam:drift([4.9,1.2,5.2],[2.95,1.85,.4],31,.15)},
+  home:{set:'night',act:'song',cam:drift([4.6,1.2,4.7],[3.0,1.72,.3],31,.15)},
   meal:{set:'night',act:'meal',cam:drift([8.8,1.2,7.0],[3.4,2.1,.4],36,-.2)}};
 export const TASK={
   wash:['ရေချိုးပေးမယ်','တိုက်ပွဲမှာ ဆင်အား ပြန်တက် မြန်မယ်','ဖုန်နဲ့ ချွေးကို ဆေးပေးမယ်။ သူ အသက်ထုတ်ချိန်မှာ <kbd>Space</kbd> နှိပ်ပြီး ပွတ်ပါ။','ပုခုံးပေါ်က တင်းနေတဲ့ ကြွက်သားတွေ လျော့သွားတယ်။'],

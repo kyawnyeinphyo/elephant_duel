@@ -17,14 +17,15 @@ const bumpBy=(h,k,h0)=>`{vec3 qx=dFdx(vP),qy=dFdy(vP),px=dFdx(-vViewPosition),py
  vec3 r1=cross(py,normal),r2=cross(normal,px);float dt=dot(px,r1)*faceDirection;normal=normalize(abs(dt)*normal-sign(dt)*(dh.x*r1+dh.y*r2));}`;
 // uJ: where loose flesh and cloth have swung to, set by the springs in rig.js
 const LOOSE='uniform vec3 uJ;';
-export function hide(tint='#6a6259',J={value:new THREE.Vector3()}){                                 // elephant skin; vertex colour = (shade, pink freckling, musth)
-  return patch(new THREE.MeshStandardMaterial({color:tint,roughness:.78,vertexColors:true}),{vcol:false,pars:hideH,vpars:LOOSE,vert:'transformed+=uJ*smoothstep(.75,1.15,position.y)*smoothstep(2.3,1.3,position.y)*smoothstep(.95,.25,abs(position.x+.2));',
+export function hide(tint='#6a6259',J={value:new THREE.Vector3()},W={value:0}){                                 // elephant skin; vertex colour = (shade, pink freckling, musth)
+  return patch(new THREE.MeshStandardMaterial({color:tint,roughness:.78,vertexColors:true}),{vcol:false,pars:'uniform float uW;'+hideH,vpars:LOOSE,vert:'transformed+=uJ*smoothstep(.75,1.15,position.y)*smoothstep(2.3,1.3,position.y)*smoothstep(.95,.25,abs(position.x+.2));',
     color:`vec3 q=vP;float hg=hideH(q),ao=vColor.r;
  float fr=vColor.g*smoothstep(.50,.66,fbm(q*6.)+vColor.g*.10)*(.55+.45*smoothstep(.45,.6,vn(q*38.)));
  vec3 b=diffuseColor.rgb*(.70+.55*fbm(q*1.7+2.));b*=.52+.42*smoothstep(.6,2.9,hg);b=mix(b,vec3(.36,.215,.17),fr*.55);
  float dust=smoothstep(1.35,.1,q.y+fbm(q*3.)*.9-.3)*.75+smoothstep(2.4,3.1,q.y)*.22;b=mix(b,vec3(.235,.165,.105),dust*.85);
- b=mix(b,vec3(.045,.03,.02),vColor.b*.85*smoothstep(.25,.5,fbm(q*vec3(18.,3.,18.))+.2));b*=mix(vec3(.34,.25,.22),vec3(1.),smoothstep(.05,.95,ao));diffuseColor.rgb=b;`,
-    rough:`roughnessFactor=mix(roughnessFactor,.45,vColor.b);`,normal:bumpBy('hideH','.0085','hg')},{uJ:J},'hide');}
+ b=mix(b,vec3(.045,.03,.02),vColor.b*.85*smoothstep(.25,.5,fbm(q*vec3(18.,3.,18.))+.2));b*=mix(vec3(.34,.25,.22),vec3(1.),smoothstep(.05,.95,ao));
+ float wt=0.;if(uW>.001&&q.z>.2){float dn=max(0.,1.10-q.y),r=length(vec2(q.x-.76,max(0.,abs(q.y-1.42)-.30)*(q.y>1.42?1.:.35)))+(fbm(q*5.)-.5)*.30+(vn(vec3(q.x*16.,q.y*1.3,3.))-.5)*(.18+.35*dn)+dn*.16;wt=smoothstep(.14+.46*uW,.02+.28*uW,r)*min(1.,uW*2.);b=mix(b,b*vec3(.46,.44,.46),wt);}diffuseColor.rgb=b;`,
+    rough:`roughnessFactor=mix(mix(roughnessFactor,.45,vColor.b),.40,wt);`,normal:bumpBy('hideH','.0085','hg')},{uJ:J,uW:W},'hide');}
 const FIB=`uniform float uDirt;float clH(vec3 p){float f=fbm(p*vec3(9.,2.6,9.))*1.0+fbm(p*vec3(23.,8.,23.))*.28;float d=length(dFdx(p))+length(dFdy(p));return f+.018*(1.-smoothstep(.0006,.0022,d))*(sin(p.y*2600.)+sin((p.x+p.z)*2600.));}`;
 export const flagT={value:0};
 export const cloth=(c,{dirt,wave,...o}={})=>patch(new THREE.MeshPhysicalMaterial({color:c,roughness:.93,sheen:.10,sheenRoughness:.6,sheenColor:C(c).lerp(C('#ffffff'),.35),side:THREE.DoubleSide,...o}),{pars:FIB,...(wave?{vpars:'uniform float uFl;',vert:'float fw=abs(position.x),fp=modelMatrix[3].x*1.7+modelMatrix[3].z;transformed.z+=sin(fw*2.6-uFl*6.5+fp)*.13*fw;transformed.y+=sin(fw*1.9-uFl*5.2+fp)*.05*fw;'}:{}),

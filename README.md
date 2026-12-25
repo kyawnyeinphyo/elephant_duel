@@ -30,10 +30,11 @@ npm run dev
 | `src/bouts.js` | ကျန်စီးချင်းများနှင့် ပြိုင်ဘက်အကျင့် |
 | `src/htaw.js` | ၁၅၅၂ စီးချင်း၏ အဆင့်သုံးဆင့်နှင့် သမိန်ထော၏ အကျင့် |
 | `src/tale.js` `src/camp.js` | စကားပြောမျက်နှာပြင်၊ ညစခန်း |
+| `src/tend.js` | ညစခန်းတွင် ဆင်ပြုစုသည့် လှုပ်ရှားမှု |
 | `src/hud.js` `src/skin.js` `src/touch.js` | မျက်နှာပြင်၊ ပေရွက်ယွန်းပုံစံ၊ ဖုန်းခလုတ် |
 | `src/sound.js` `src/voices.js` `src/music.js` | အသံရောစပ်မှု၊ တူရိယာနှင့် အသံများ၊ နောက်ခံတီးဝိုင်း |
 | `src/stage.js` | မြေပြင်၊ တပ်၊ ဆင်တော် |
 
-မျှတမှုစစ်ရန် `node tools/bouts.mjs`၊ စီးချင်းတစ်ပွဲအတွက် `node tools/bouts.mjs 100 1584` (1296၊ 1410၊ 1415၊ 1552၊ 1584၊ 1593a၊ 1593b)။ ခလုတ်အစစ်ဖြင့် ကစားစစ်ပြီး fps တိုင်းရန် `node tools/play.mjs`၊ အခန်းတစ်ခန်းလုံးအတွက် `node tools/story.mjs <ပုံသိမ်းမည့် folder> ch=1`။ ဖုန်းခလုတ်အတွက် `node tools/phone.mjs`၊ အသံအတွက် `node tools/sound.mjs`။ မြင်ကွင်းတစ်ခုချင်း ကြည့်ရန် `/?beat=camp&still=1`။ AI ချင်း တိုက်ပြရန် `/?demo=1&level=2`။
+မျှတမှုစစ်ရန် `node tools/bouts.mjs`၊ စီးချင်းတစ်ပွဲအတွက် `node tools/bouts.mjs 100 1584` (1296၊ 1410၊ 1415၊ 1552၊ 1584၊ 1593a၊ 1593b)။ ခလုတ်အစစ်ဖြင့် ကစားစစ်ပြီး fps တိုင်းရန် `node tools/play.mjs`၊ အခန်းတစ်ခန်းလုံးအတွက် `node tools/story.mjs <ပုံသိမ်းမည့် folder> ch=1`။ ဖုန်းခလုတ်အတွက် `node tools/phone.mjs`၊ အသံအတွက် `node tools/sound.mjs`။ မြင်ကွင်းတစ်ခုချင်း ကြည့်ရန် `/?beat=camp&still=1`။ ညစခန်းလှုပ်ရှားမှု စစ်ရန် `node tools/tend.mjs`။ AI ချင်း တိုက်ပြရန် `/?demo=1&level=2`။
 
 Model ပြန်ဆောက်ရန် (Blender 5.1): `blender -b -P blender/elephant.py`၊ `warrior.py`၊ `extras.py`။ စစ်ရန် `python blender/check.py`၊ ဆင်အချိုးအစား စစ်ရန် `python blender/shape.py`။ ပုံရိုက်ရန် `node tools/shot.mjs docs/img duel="c=duel&still=1@1920x1080"`။

@@ -79,14 +79,14 @@ export class Rig{
     // head: tosses and wrenches sideways against the other's tusks
     const wr=lock&&alive?Math.sin(time*2.7+this.id*1.9)*.10+Math.sin(time*5.9+this.id)*.045:0,toss=Math.max(0,Math.sin(time*1.25+this.id*2.6))**5*rage;
     const bow=this.spr('bow',this.bow||0,dt,.7,.9);if(bow>.01){add('neck',0,0,-bow*.45);add('head',0,0,-bow*.55);for(let j=0;j<8;j++)add('t'+j,0,0,bow*(j<5?.20:.55));}   // bends its head to a man on foot
-    add('neck',wr*.35,wr*.5,-bob*.040*wk+nod*.42+draw*.10*work-pr*.4);add('head',wr*1.1+toss*Math.sin(time*13)*.14,wr*.7,nod*.62+toss*.12-br*.02+draw*.08*work-pr*.3);add('jaw',0,0,-Math.max(0,br)*.12-rage*.14-Math.max(0,nod)*.6);
+    add('neck',wr*.35,wr*.5,-bob*.040*wk+nod*.42+draw*.10*work-pr*.4);add('head',wr*1.1+toss*Math.sin(time*13)*.14,wr*.7,nod*.62+toss*.12-br*.02+draw*.08*work-pr*.3);add('jaw',0,0,-Math.max(0,br)*.12*(this.gape?0:1)-(this.gape||0)-rage*.14-Math.max(0,nod)*.6);
     // ears: thrown wide in anger, slapping with the stride; they also give away a change of head height
     const tell=f.mt?Math.sin(time*30)*.30:0,eb=-.55*rage+Math.sin(time*(3+rage*5)+this.id*2)*(.10+.20*rage)+bob*.16*run;
     const tz=j=>(acc['t'+j]?.[2]||0),lash=lock?work:run*.6;for(let j=0;j<8;j++){const q=acc['t'+j]??=[0,0,0],k=(j+1)/8;const goal=q[2]-(this.calm||0)*HEAD.mid['t'+j][2]*(j<5?1.5:.4)+Math.sin(time*1.9-j*.55+this.id*2)*.05*(1+lash)-ax*.022*k+bob*.05*run*k+tell*.3*k+toss*(j<4?.22:-.35),gy=Math.sin(time*2.3-j*.6+this.id)*(.05+.13*lash)*k+wr*.8*k;q[2]=this.spr('tz'+j,goal,dt,3.2-j*.20,.30);q[1]=this.spr('ty'+j,gy,dt,2.8-j*.18,.28);}
     const eL=acc.earL??=[0,0,0],eR=acc.earR??=[0,0,0];eL[1]=this.spr('eL',eL[1]+eb+tell,dt,3.1,.24);eR[1]=this.spr('eR',eR[1]-eb-tell,dt,2.9,.24);eL[0]+=side*.10*wk;eR[0]+=side*.10*wk;
     add('tail',this.spr('tx',Math.sin(time*2.4+this.id)*(.25+.3*rage)+side*.3*wk,dt,1.6,.2),0,-.55-run*.75-work*.25-Math.max(0,w.open)*.5);add('tail2',0,0,-.1+this.spr('t2',-run*.4,dt,2.2,.2));
     for(const k in b){const a=acc[k];if(a)b[k].rotation.set(a[0],a[1],a[2]);else b[k].rotation.set(0,0,0);}
-    e.fit();b.root.position.y+=cl(drop,-.16,.10)*(free>.5?1:.3)+(run>.2?.05*run*(1-Math.abs(side)*.5):0);
+    e.fit();if(this.tk){this.reach(this.tk);}b.root.position.y+=cl(drop,-.16,.10)*(free>.5?1:.3)+(run>.2?.05*run*(1-Math.abs(side)*.5):0);
     // loose flesh, cloth, howdah and umbrellas follow a moment later
     const jx=this.spr('jx',-ax*.010-spd*.006,dt,2.6,.16),jy=this.spr('jy',0,dt,3.4,.14),jz=this.spr('jz',-(side*.05*wk+roll*.8),dt,2.3,.18);e.J.value.set(cl(jx,-.13,.13),cl(jy*.6,-.09,.09),cl(jz,-.12,.12));
     const hz=this.spr('hz',(acc.root?.[2]||0)*-.25-ax*.008,dt,1.7,.16)+jy*.12,hx=this.spr('hx',-side*.05*wk-roll*.5,dt,1.5,.16);e.swing.forEach((o,i)=>{const B=o.userData.r??=o.rotation.clone(),g=i?1.5+(i%3)*.25:.45;o.rotation.set(B.x+hx*g,B.y,B.z+hz*g);});
@@ -96,6 +96,12 @@ export class Rig{
     this.cheer=Math.max(0,this.cheer-dt);const wv=.10+this.cheer*.35;e.a1.rotation.z+=Math.cos(time*6+this.id)*wv*dt;e.a2.rotation.z-=Math.cos(time*6+this.id)*wv*dt;
     e.mat.tusks.u.uC.value=1-cl(f.tusk/100);
     for(const B of this.bits){if(B.o.position.y>.08||B.v.y>0){B.v.y-=9.8*dt;B.o.position.addScaledVector(B.v,dt);B.o.rotation.x+=B.s*dt;B.o.rotation.z+=B.s*.6*dt;if(B.o.position.y<.08){B.o.position.y=.08;if(B.v.y<-1.5){B.v.y*=-.25;B.v.x*=.4;B.v.z*=.4;B.s*=.4;}else B.v.set(0,0,0);}}}}
+  // bends the trunk until the inside of its tip is at tk.to (a place in the world), staying near the shape tk.base; tk.k 0..1 how much
+  reach({to,base,k}){if(!(k>0))return;const b=this.t.b,J=[0,1,2,3,4,5,6,7].map(j=>b['t'+j]),goal=b.head.worldToLocal(to.clone()),z=base.slice(),y=J.map(()=>0),W=[.8,1,1,1,.8,.25,.10,.06],tip=v(-.15,-.08,0),Z=v(0,0,1),Yv=v(0,1,0),q=new THREE.Quaternion(),e=new THREE.Euler();
+    for(let n=0;n<14;n++){const p=v(0,0,0),pos=[],az=[],ay=[];q.identity();J.forEach((o,j)=>{p.add(o.position.clone().applyQuaternion(q));pos.push(p.clone());ay.push(Yv.clone().applyQuaternion(q));q.multiply(new THREE.Quaternion().setFromEuler(e.set(0,y[j],z[j])));az.push(Z.clone().applyQuaternion(q));});const end=p.add(tip.clone().applyQuaternion(q)),err=goal.clone().sub(end);this.miss=err.length()*1.2;if(this.miss<.005)break;if(err.length()>.35)err.setLength(.35);
+      const C=[];J.forEach((_,j)=>{const r=end.clone().sub(pos[j]);C.push([az[j].cross(r),W[j],z,j],[ay[j].cross(r),j<5?.35:0,y,j]);});let a=.004,d=.004,f=.004,h=0,c=0,g=0;for(const [u,w] of C){a+=w*u.x*u.x;d+=w*u.y*u.y;f+=w*u.z*u.z;h+=w*u.x*u.y;c+=w*u.x*u.z;g+=w*u.y*u.z;}
+      const m=new THREE.Matrix3().set(a,h,c,h,d,g,c,g,f).invert(),s=err.applyMatrix3(m);for(const [u,w,A,j] of C)A[j]=cl(A[j]+w*u.dot(s),A===z?-1.35:-.45,A===z?1.1:.45);}
+    J.forEach((o,j)=>{o.rotation.set(o.rotation.x*(1-k),mix(o.rotation.y,y[j]+(o.rotation.y)*.15,k),mix(o.rotation.z,z[j],k));});}
   arms(dt,f,win,lose,time){
     const k=this.t.k,L=l=>this.id?[0,2,1][l]:l,side=l=>[0,-1,1][L(l)],a=f.act;let q,sp=7;this.sw=Math.max(0,this.sw-dt);
     if(this.fall){const F=this.fall;F.t+=dt;if(!F.done){F.v.y-=9.8*dt;k.g.position.addScaledVector(F.v,dt);F.a=Math.min(1,F.a+dt*1.3);k.g.quaternion.slerpQuaternions(F.q0,F.q1,F.a);if(k.g.position.y<.16){k.g.position.y=.16;F.done=true;F.land?.();}}this.set(ARMS.hurt(),1-Math.exp(-dt*6));}
