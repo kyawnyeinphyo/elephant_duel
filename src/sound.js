@@ -1,45 +1,65 @@
-// All sound is made here from oscillators and noise; no recordings.
+// The ear of the game: loads the sounds that voices.js computes, places them left and right, and mixes them with the band (music.js).
+import {Music} from './music.js';import {bank} from './voices.js';
+const cl=(x,a,b)=>x<a?a:x>b?b:x,VAR={};
+export const store={};let ready=false,wake=null;const born=new Promise(r=>{wake=r;});
+const keep=s=>{const b=new AudioBuffer({length:s.data[0].length,sampleRate:s.sr,numberOfChannels:s.data.length});s.data.forEach((a,i)=>b.copyToChannel(a,i));store[s.name]=b;const k=s.name.replace(/\d+$/,'');if(k!==s.name)(VAR[k]??=[]).push(s.name);};
+// started as the page opens, so that the band is ready before the field is
+export function prepare(){if(ready!==false)return born;ready=null;try{const w=new Worker(new URL('./voices.worker.js',import.meta.url),{type:'module'});w.onmessage=e=>{if(e.data.done){ready=true;w.terminate();wake();}else keep(e.data);};w.onerror=()=>{w.terminate();here();};}catch{here();}return born;}
+const here=async()=>{for(const s of bank()){if(!store[s.name])keep(s);await new Promise(r=>setTimeout(r));}ready=true;wake();};
+let LIVE=null;const MIX={music:.8,sound:.8};try{Object.assign(MIX,JSON.parse(localStorage.getItem('duel-mix')||'{}'));}catch{}
+export const mix=()=>({...MIX});
+export const setMix=(k,v)=>{MIX[k]=cl(v,0,1);try{localStorage.setItem('duel-mix',JSON.stringify(MIX));}catch{}LIVE?.level(k);};
 export class Sound{
-  constructor(C){const c=this.c=C||new (window.AudioContext||window.webkitAudioContext)();this.out=c.createDynamicsCompressor();this.out.threshold.value=-14;this.vol=c.createGain();this.vol.gain.value=.8;this.out.connect(this.vol).connect(c.destination);
-    const n=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.nz=n;
-    const L=c.sampleRate*1.6|0,ir=c.createBuffer(2,L,c.sampleRate);for(let k=0;k<2;k++){const q=ir.getChannelData(k);for(let i=0;i<L;i++)q[i]=(Math.random()*2-1)*(1-i/L)**4*.5;}this.rv=c.createConvolver();this.rv.buffer=ir;const rg=c.createGain();rg.gain.value=.30;this.rv.connect(rg).connect(this.out);
-    this.crowd=this.bed(520,.9,.0);this.wind=this.bed(260,.5,.035);this.next=c.currentTime+.2;this.beat=0;this.heat=0;this.pan=0;this.mood(4);}
+  constructor(C){prepare();LIVE=this;const c=this.c=C||new (window.AudioContext||window.webkitAudioContext)(),G=(v,to)=>{const g=c.createGain();g.gain.value=v;if(to)g.connect(to);return g;};
+    this.vol=G(1,c.destination);const lim=this.out=c.createDynamicsCompressor();lim.threshold.value=-9;lim.knee.value=8;lim.ratio.value=9;lim.attack.value=.003;lim.release.value=.18;
+    // whatever still slips over the limiter is rounded off, never cut
+    const soft=c.createWaveShaper(),q=new Float32Array(4097);for(let i=0;i<q.length;i++){const x=(i/2048-1)*2,a=Math.abs(x);q[i]=a<.7?x:Math.sign(x)*(.7+.27*Math.tanh((a-.7)/.27));}soft.curve=q;const half=G(.5,soft);lim.connect(half);soft.connect(this.vol);
+    this.sfx=G(MIX.sound,lim);this.duck=G(1,lim);this.mus=G(MIX.music,this.duck);
+    // an open field: a few far echoes, then a tail that loses its brightness
+    const L=c.sampleRate*1.9|0,ir=c.createBuffer(2,L,c.sampleRate);for(let k=0;k<2;k++){const q=ir.getChannelData(k);let z=0;for(let i=0;i<L;i++){const t=i/c.sampleRate,a=.10+.86*Math.min(1,t*1.1);z=z*a+(Math.random()*2-1)*(1-a);q[i]=z*Math.exp(-t*3.6)*(t<.012?0:1)*.8/(1-a*.62);}for(const [s,g] of[[.023+.006*k,.5],[.041-.004*k,.4],[.071+.009*k,.3],[.118-.01*k,.22]])q[s*c.sampleRate|0]+=g;}
+    this.rv=c.createConvolver();this.rv.buffer=ir;this.rv.connect(G(.34,lim));this.wetS=G(.55*MIX.sound,this.rv);this.wetM=G(.42*MIX.music,this.rv);
+    this.band=G(1);this.band.connect(this.mus);this.band.connect(this.wetM);this.music=new Music(c,this.band,n=>store[n]);
+    this.beds={};this.pan=0;this.turn={};this.pulse=0;this.warm=0;this.held=0;this.later=null;this.ticked=-1;}
   // where the next sounds come from: -1 left, 1 right
   at(x){this.pan=x;clearTimeout(this.panT);this.panT=setTimeout(()=>{this.pan=0;},30);}
-  send(g,wet=1){const c=this.c;if(this.pan){const p=c.createStereoPanner();p.pan.value=this.pan;g.connect(p);g=p;}g.connect(this.out);if(wet)g.connect(this.rv);}
-  // each battle has its own drums: how fast, how deep, which beats are struck
-  mood(k){const M={1:[1.0,1.12,[0,6,10],[3,8,14]],2:[1.12,.84,[0,3,8,11],[6,14]],3:[.90,.80,[0,4,8,12],[2,7,10,15]],4:[1,1,[0,6,10],[3,8,12,14]],5:[1.22,.92,[0,8],[5,11,14]],6:[1.06,.88,[0,7,10],[4,13]]};this.pat=M[k]||M[4];}
-  mute(m){this.vol.gain.setTargetAtTime(m?0:.8,this.c.currentTime,.05);}
-  bed(f,q,g){const s=this.c.createBufferSource(),b=this.c.createBiquadFilter(),v=this.c.createGain();s.buffer=this.nz;s.loop=true;b.type='bandpass';b.frequency.value=f;b.Q.value=q;v.gain.value=g;s.connect(b).connect(v).connect(this.out);s.start();return v.gain;}
-  env(g,t,a,p,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);}
-  tone(type,f0,f1,t,a,p,d,wet=1){const c=this.c,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+a+d);this.env(g,t,a,p,d);o.connect(g);this.send(g,wet);o.start(t);o.stop(t+a+d+.05);return o;}
-  hiss(type,f,q,t,a,p,d,wet=1){const c=this.c,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=this.nz;b.type=type;b.frequency.value=f;b.Q.value=q;this.env(g,t,a,p,d);s.connect(b).connect(g);this.send(g,wet);s.start(t,Math.random());s.stop(t+a+d+.05);}
-  drum(t,p=.5,f=78){this.tone('sine',f*1.7,f*.72,t,.004,p,.34);this.hiss('lowpass',900,.5,t,.002,p*.35,.06);}
-  gong(t,p=.2){for(const [m,a,d] of[[1,1,3.2],[1.47,.5,2.4],[2.09,.4,1.8],[2.76,.22,1.2]])this.tone('sine',196*m,195*m,t,.01,p*a,d);}
-  clang(p=.35){const t=this.c.currentTime,f=900+Math.random()*350;for(const [m,a] of[[1,1],[2.32,.6],[3.71,.45],[5.13,.3]])this.tone('triangle',f*m,f*m*.985,t,.002,p*a*.5,.30/m**.3);this.hiss('highpass',4200,.6,t,.001,p*.6,.05);}
-  hit(p=.6){const t=this.c.currentTime;this.tone('sine',170,55,t,.003,p,.16);this.hiss('bandpass',1500,.8,t,.002,p*.5,.09);}
-  whoosh(p=.2){this.hiss('bandpass',760,1.6,this.c.currentTime,.09,p,.16,0);}
-  thud(p=.7){const t=this.c.currentTime;this.tone('sine',90,32,t,.004,p,.5);this.hiss('lowpass',340,.7,t,.004,p*.7,.3);}
-  crack(){const t=this.c.currentTime;this.hiss('highpass',1700,.8,t,.001,.8,.05);this.hiss('bandpass',2600,2,t+.05,.001,.5,.07);this.tone('square',420,120,t,.001,.15,.08);}
-  step(p=.12){const t=this.c.currentTime;this.tone('sine',74,30,t,.004,p,.26);this.hiss('lowpass',260,.7,t,.004,p*.8,.16,0);}
-  trumpet(p=.26,base=1){                                                  // a bull's cry: rasping reed, wide vibrato, open throat
-    const c=this.c,t=c.currentTime,D=1.15,g=c.createGain(),b=c.createBiquadFilter(),b2=c.createBiquadFilter();b.type='bandpass';b.frequency.setValueAtTime(700*base,t);b.frequency.linearRampToValueAtTime(1500*base,t+.3);b.frequency.linearRampToValueAtTime(800*base,t+D);b.Q.value=1.1;b2.type='peaking';b2.frequency.value=2600;b2.gain.value=9;
-    const lf=c.createOscillator(),lg=c.createGain();lf.frequency.value=31;lg.gain.value=38;lf.connect(lg);for(const k of[1,1.012,1.5]){const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(260*base*k,t);o.frequency.exponentialRampToValueAtTime(560*base*k,t+.22);o.frequency.setValueAtTime(560*base*k,t+.6);o.frequency.exponentialRampToValueAtTime(300*base*k,t+D);lg.connect(o.frequency);o.connect(b);o.start(t);o.stop(t+D+.1);}
-    lf.start(t);lf.stop(t+D+.1);this.env(g,t,.07,p,D-.1);b.connect(b2).connect(g);this.send(g);}
-  growl(p=.3,base=1){const c=this.c,t=c.currentTime,g=c.createGain(),b=c.createBiquadFilter(),D=.75;b.type='lowpass';b.frequency.setValueAtTime(240,t);b.frequency.linearRampToValueAtTime(620,t+.18);b.frequency.linearRampToValueAtTime(180,t+D);for(const [k,d] of[[1,0],[1.02,9],[2.03,-7]]){const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(48*base*k,t);o.frequency.linearRampToValueAtTime(74*base*k,t+.2);o.frequency.linearRampToValueAtTime(40*base*k,t+D);o.detune.value=d;o.connect(b);o.start(t);o.stop(t+D+.1);}this.env(g,t,.06,p,D-.06);b.connect(g);this.send(g);this.hiss('bandpass',300,.8,t,.08,p*.5,.4);}
-  snort(p=.10){this.hiss('bandpass',420,1.3,this.c.currentTime,.08,p,.32,0);}
-  // the keeper's song: a slow five-note tune, hummed; written for this game
-  hum(){const t=this.c.currentTime+.1,N=[0,3,5,7,5,3,0,-2,0],L=[.7,.5,.5,1.1,.5,.5,.8,.6,1.6];let u=t;N.forEach((n,i)=>{const f=164.8*2**(n/12);for(const [m,p] of[[1,.10],[2,.035],[3,.012]])this.tone('sine',f*m*.985,f*m,u,.10,p,L[i]);u+=L[i];});}
-  night(){const c=this.c;this.crowd.setTargetAtTime(0,c.currentTime,.3);if(c.state!=='running')return;if(this.next<c.currentTime-.5||this.next>c.currentTime+2)this.next=c.currentTime+.1;while(this.next<c.currentTime+.2){const r=Math.random();if(r<.5)for(let i=0;i<4;i++)this.tone('sine',4100+r*500,4080+r*500,this.next+i*.045,.006,.010,.022,0);if(r>.45)this.hiss('highpass',2400+r*2000,1.2,this.next,.001,.02+.05*Math.random(),.025,0);this.next+=.16+Math.random()*.22;}}
-  // a host shouting: many throats, each a rough vowel that rises and falls
-  shout(p=.7){const c=this.c,t0=c.currentTime;for(let i=0;i<16;i++){const t=t0+Math.random()*.28,D=.7+Math.random()*.6,f=105+Math.random()*120,o=c.createOscillator(),g=c.createGain(),a=c.createBiquadFilter(),b=c.createBiquadFilter(),n=c.createStereoPanner();o.type='sawtooth';o.frequency.setValueAtTime(f*.85,t);o.frequency.linearRampToValueAtTime(f*1.25,t+D*.35);o.frequency.linearRampToValueAtTime(f*.8,t+D);for(const [q,h] of[[a,620+Math.random()*160],[b,1080+Math.random()*220]]){q.type='bandpass';q.frequency.value=h;q.Q.value=5;o.connect(q);q.connect(g);}this.env(g,t,.09,p*.16,D-.1);n.pan.value=Math.random()*1.6-.8;g.connect(n);n.connect(this.out);n.connect(this.rv);o.start(t);o.stop(t+D+.05);}this.hiss('bandpass',900,.7,t0,.15,p*.16,.8);}
-  // the three orders of the fans
-  drums(n){const t=this.c.currentTime;if(n===3)[0,.16,.32,.42,.52,.72].forEach((d,i)=>this.drum(t+d,.42+.04*i,i%2?96:70));else if(n===1)[0,.12,.24,.36].forEach(d=>this.drum(t+d,.28,150));else this.gong(t,.22);}
-  shot(){const t=this.c.currentTime;this.hiss('highpass',900,.5,t,.001,1.,.07);this.hiss('lowpass',1300,.6,t,.002,.9,.45);this.tone('sine',150,34,t,.002,.9,.5);this.hiss('bandpass',480,.6,t+.35,.02,.18,.9);}
-  // the menu: a small bronze bell
-  tick(k=1){const t=this.c.currentTime;for(const [m,a,d] of[[1,.10,.5],[2.76,.05,.22],[5.4,.02,.10]])this.tone('sine',620*k*m,618*k*m,t,.002,a,d);}
-  // a double-reed pipe over the opening of a chapter; tunes written for this game
-  reed(which='open'){const c=this.c,T={open:[[0,.5],[7,.35],[5,.35],[7,.9],[10,.35],[7,.35],[5,.35],[3,.5],[0,1.3]],low:[[0,.8],[3,.5],[2,.4],[0,.9],[-5,.7],[-2,.5],[0,1.6]]}[which]||[[0,1]];let u=c.currentTime+.15;for(const [n,L] of T){const f=294*2**(n/12),g=c.createGain(),b=c.createBiquadFilter(),e=c.createBiquadFilter(),lf=c.createOscillator(),lg=c.createGain();b.type='bandpass';b.frequency.value=1250;b.Q.value=1.1;e.type='peaking';e.frequency.value=2900;e.gain.value=7;lf.frequency.value=5.6;lg.gain.setValueAtTime(0,u);lg.gain.linearRampToValueAtTime(f*.012,u+L*.7);lf.connect(lg);for(const [q,d] of[[1,-4],[1,5]]){const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*.94,u);o.frequency.exponentialRampToValueAtTime(f*q,u+.07);o.detune.value=d;lg.connect(o.frequency);o.connect(b);o.start(u);o.stop(u+L+.12);}b.connect(e).connect(g);this.env(g,u,.05,.075,L);this.send(g);lf.start(u);lf.stop(u+L+.1);u+=L*.94;}}
-  // war drums: the pattern thickens as the fight heats up
-  update(heat,roar){this.heat+=(heat-this.heat)*.02;const c=this.c;this.crowd.setTargetAtTime(.02+.16*roar,c.currentTime,.25);if(c.state!=='running')return;if(this.next<c.currentTime-.5)this.next=c.currentTime+.1;
-    while(this.next<c.currentTime+.15){const k=this.beat%16,h=this.heat,[tp,dp,B,Md]=this.pat,big=B.includes(k),mid=h>.35&&Md.includes(k),small=h>.65&&k%2===1;if(big)this.drum(this.next,.42,(k?82:66)*dp);else if(mid)this.drum(this.next,.22,120);else if(small)this.drum(this.next,.09,190);if(k===0&&this.beat%64===0)this.gong(this.next,.12);this.beat++;this.next+=(.155-.028*h)*tp;}}}
+  level(k){const t=this.c.currentTime;(k==='music'?this.mus:this.sfx).gain.setTargetAtTime(MIX[k],t,.05);(k==='music'?this.wetM:this.wetS).gain.setTargetAtTime((k==='music'?.42:.55)*MIX[k],t,.05);}
+  mute(m){this.vol.gain.setTargetAtTime(m?0:1,this.c.currentTime,.05);}
+  // one of the kinds of a sound, never the same twice running, a hair higher or lower each time
+  play(k,p=1,{t=0,rate=1,wet=1,loose=.05,pan=this.pan}={}){const V=VAR[k];let n=k;if(V){let i=Math.random()*V.length|0;if(V.length>1&&i===this.turn[k])i=(i+1)%V.length;this.turn[k]=i;n=V[i];}const b=store[n];if(!b)return null;const c=this.c,s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate*(1+(Math.random()*2-1)*loose);g.gain.value=p;s.connect(g);let o=g;if(pan){o=c.createStereoPanner();o.pan.value=cl(pan,-1,1);g.connect(o);}o.connect(this.sfx);if(wet)o.connect(this.wetS);s.start(Math.max(c.currentTime,t||0));return s;}
+  // the band bows its head for a moment, so that a heavy blow is heard
+  bow(k=.5,d=.5){const g=this.duck.gain,t=this.c.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(k,t,.012);g.setTargetAtTime(1,t+.10,d);}
+  bed(k,v,tc=.5){let b=this.beds[k];if(!b){if(!store[k]||v<=0)return;const c=this.c,s=c.createBufferSource(),g=c.createGain();s.buffer=store[k];s.loop=true;g.gain.value=0;s.connect(g).connect(this.sfx);s.start(c.currentTime,Math.random()*s.buffer.duration);b=this.beds[k]={g,v:-1};}if(Math.abs(b.v-v)>.004){b.v=v;b.g.gain.setTargetAtTime(v,this.c.currentTime,tc);}}
+  // ---- what the game asks for
+  gong(t,p=.2){this.play('gong',p*2.2,{t,loose:.01,pan:0});}
+  clang(p=.35){this.play('steel',p*3);}
+  ring(){this.play('ring',.95);this.play('steel',.9);this.bow(.45,.45);}
+  hit(p=.6){this.play('hit',p*2);this.play('steel',.25);this.bow(.5,.3);}
+  whoosh(p=.2){this.play('swish',p*2.4,{wet:.3});}
+  thud(p=.7){this.play('body',p,{loose:.08});if(p>.6)this.play('harness',p*.30);}
+  slam(p=1){this.play('body',p,{rate:.86});this.play('fall',p*.7);this.play('harness',.40);this.play('roar',.30);this.bow(.35,.7);}
+  crash(p=1){this.play('fall',p);this.play('harness',.4);this.bow(.5,.6);}
+  crack(p=.8){this.play('snap',p*1.5);this.bow(.55,.35);}
+  step(p=.12,k=1){this.play('step',p*.95,{rate:k,loose:.10});}
+  trumpet(p=.26,base=1){this.play('trumpet',p*1.9,{rate:base,loose:.04});}
+  growl(p=.3,base=1){this.play('rumble',p*1.7,{rate:base,loose:.07});}
+  roar(p=.4,base=1){this.play('roar',p,{rate:base,loose:.07});}
+  snort(p=.10){this.play('blow',p*2.4,{loose:.12});}
+  shout(p=.7){this.play('shout',p*.9,{pan:0});}
+  shot(){this.play('shot',1,{pan:.5,loose:0});this.bow(.05,1.6);}
+  drums(n){const t=this.c.currentTime+.02,P=(k,d,p,r=1)=>this.play(k,p,{t:t+d,rate:r,loose:.02});if(n===3)[0,.16,.32,.42,.52,.72].forEach((d,i)=>P(i%2?'patma2':'patma1',d,.6+.06*i));else if(n===1)[0,.12,.24,.36].forEach((d,i)=>P('wa',d,.7+.1*i));else{P('gong',0,.5);P('linkwin',0,.35);}}
+  hum(){this.play('hum',.30,{loose:0,pan:0});}
+  care(k){if(k==='wash')this.play('water',.38);else if(k==='feed')this.play('chew',.75);else if(k==='ring')this.play('ring',.09,{rate:.7});if(Math.random()<.6)this.play('blow',.16);else this.play('rumble',.14,{rate:.8});}
+  tick(k=1){this.ticked=this.c.currentTime;this.play('leaf',.55,{wet:0});this.play(k<1?'tick2':'tick1',.20,{loose:.005});}
+  leaf(){if(this.c.currentTime-this.ticked<.15)return;this.play('leaf',.22,{wet:0});}
+  // ---- the band, and the air of the place
+  scene(name,ch){const t=this.c.currentTime;if(t<this.held&&(name==='night'||name==='field')){this.later=[name,ch];return;}this.later=null;this.held=0;this.music.cue(name,ch,name==='duel'?.5:1.1,name==='duel'?.55:.25);}
+  // a lament is let finish before the next place brings its own music
+  lament(wait=.2){this.music.cue('sad',this.music.ch,.6,wait);this.held=this.c.currentTime+wait+13;}
+  reed(k){if(k==='low')this.lament();}
+  end(k){this.later=null;this.held=0;k==='sad'?this.lament(1.6):this.music.sting(k);}
+  // while the game is paused the band plays on, far away
+  far(x){this.duck.gain.cancelScheduledValues(this.c.currentTime);this.duck.gain.setTargetAtTime(x?.35:1,this.c.currentTime,.15);}
+  hush(){this.music.cue(null);}
+  // o: {place:'night'|'field', heat 0..1 or null outside a fight, roar 0..1, life 0..1 of the player's king}
+  update({place,heat=null,roar=0,life=1}){const c=this.c;if(c.state!=='running')return;const n=place==='night';this.bed('night',n?.42:0,.8);this.bed('fire',n?.60:.16,.8);this.bed('wind',n?.10:.22);this.bed('murmur',n?.03:.10+.12*cl(roar,0,1));this.bed('cheer',n?0:.42*cl((roar-.35)*1.3,0,1),.18);
+    if(heat!==null){this.warm+=(heat-this.warm)*.02;this.music.heat=this.warm;if(life<.3&&life>0&&c.currentTime>this.pulse){this.pulse=c.currentTime+.72+life;this.play('heart',.75*(1-life*2),{wet:0,pan:0,loose:0});}}else this.warm*=.99;if(this.later&&c.currentTime>=this.held)this.scene(...this.later);this.music.fill(c.currentTime+.4);}}

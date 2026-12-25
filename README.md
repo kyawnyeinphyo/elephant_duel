@@ -17,6 +17,7 @@ npm run dev
 | [၂ ဂိမ်းစနစ်](docs/02-mechanics.md) | စီးချင်းအဆင့်၊ တိုင်းတာချက်၊ ခလုတ်၊ အစီအစဉ် |
 | [၃ material](docs/03-materials.md) | ဖိုင်၊ license |
 | [၄ art style](docs/04-art-style.md) | ပုံ၊ အရောင်၊ အလင်း |
+| [၅ အသံ](docs/05-sound.md) | တူရိယာ၊ တီးလုံး၊ ဆင်သံ၊ ကိုးကားချက် |
 
 | Code | |
 | --- | --- |
@@ -30,7 +31,7 @@ npm run dev
 | `src/htaw.js` | ၁၅၅၂ စီးချင်း၏ အဆင့်သုံးဆင့်နှင့် သမိန်ထော၏ အကျင့် |
 | `src/tale.js` `src/camp.js` | စကားပြောမျက်နှာပြင်၊ ညစခန်း |
 | `src/hud.js` `src/skin.js` `src/touch.js` | မျက်နှာပြင်၊ ပေရွက်ယွန်းပုံစံ၊ ဖုန်းခလုတ် |
-| `src/sound.js` | အသံ |
+| `src/sound.js` `src/voices.js` `src/music.js` | အသံရောစပ်မှု၊ တူရိယာနှင့် အသံများ၊ နောက်ခံတီးဝိုင်း |
 | `src/stage.js` | မြေပြင်၊ တပ်၊ ဆင်တော် |
 
 မျှတမှုစစ်ရန် `node tools/bouts.mjs`၊ စီးချင်းတစ်ပွဲအတွက် `node tools/bouts.mjs 100 1584` (1296၊ 1410၊ 1415၊ 1552၊ 1584၊ 1593a၊ 1593b)။ ခလုတ်အစစ်ဖြင့် ကစားစစ်ပြီး fps တိုင်းရန် `node tools/play.mjs`၊ အခန်းတစ်ခန်းလုံးအတွက် `node tools/story.mjs <ပုံသိမ်းမည့် folder> ch=1`။ ဖုန်းခလုတ်အတွက် `node tools/phone.mjs`၊ အသံအတွက် `node tools/sound.mjs`။ မြင်ကွင်းတစ်ခုချင်း ကြည့်ရန် `/?beat=camp&still=1`။ AI ချင်း တိုက်ပြရန် `/?demo=1&level=2`။
