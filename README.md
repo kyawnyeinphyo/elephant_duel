@@ -40,3 +40,7 @@ npm run dev
 မျှတမှုစစ်ရန် `node tools/bouts.mjs`၊ စီးချင်းတစ်ပွဲအတွက် `node tools/bouts.mjs 100 1584` (1296၊ 1410၊ 1415၊ 1552၊ 1584၊ 1593a၊ 1593b)။ ခလုတ်အစစ်ဖြင့် ကစားစစ်ပြီး fps တိုင်းရန် `node tools/play.mjs`၊ အခန်းတစ်ခန်းလုံးအတွက် `node tools/story.mjs <ပုံသိမ်းမည့် folder> ch=1`။ ဖုန်းအစစ်ပေါ်တွင် fps ကြည့်ရန် `/?fps=1`၊ ရုပ်ထွက်အဆင့် စမ်းရန် `/?look=0` (ချောမွေ့)၊ `1` (အလယ်)၊ `2` (လှပ)။ ဖုန်းခလုတ်အတွက် `node tools/phone.mjs`၊ အသံအတွက် `node tools/sound.mjs`။ မြင်ကွင်းတစ်ခုချင်း ကြည့်ရန် `/?beat=camp&still=1`။ ညစခန်းလှုပ်ရှားမှု စစ်ရန် `node tools/tend.mjs`။ AI ချင်း တိုက်ပြရန် `/?demo=1&level=2`။
 
 Model ပြန်ဆောက်ရန် (Blender 5.1): `blender -b -P blender/elephant.py`၊ `warrior.py`၊ `extras.py`။ Blender က မူရင်း model ကို `models/` ထဲ ရေးသည်။ ပြီးလျှင် `node tools/pack.mjs` ကို run ပါ။ ဂိမ်းသုံးရန် ချုံ့ထားသော model ကို `public/models/` ထဲ၊ ဖုန်းအတွက် တြိဂံလျှော့ထားသော model ကို `public/models/lite/` နှင့် `bare/` ထဲ ထုတ်ပေးသည်။ စစ်ရန် `python blender/check.py`၊ ဆင်အချိုးအစား စစ်ရန် `python blender/shape.py`။ ပုံရိုက်ရန် `node tools/shot.mjs docs/img duel="c=duel&still=1@1920x1080"`။
+
+## License
+
+[MIT](LICENSE)။ လွတ်လပ်စွာ ကူးယူ၊ ပြင်ဆင်၊ ဖြန့်ဝေ၊ ရောင်းချနိုင်သည်။ မူပိုင်ရှင်အမည်နှင့် license စာသားကို ချန်ထားပါ။ ပြင်ပမှ ယူထားသော အရာများသည် ၎င်းတို့၏ မူရင်း license အတိုင်း ဖြစ်သည်။ စာလုံးများမှာ SIL OFL 1.1 ([Kuttar](public/fonts/Kuttar-OFL.txt)၊ [Gantgaw](public/fonts/Gantgaw-OFL.txt))၊ MakeHuman ကိုယ်ထည်မှာ [CC0](blender/mh/LICENSE.CC0.md) ဖြစ်သည်။
