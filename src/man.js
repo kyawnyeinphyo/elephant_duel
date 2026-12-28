@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import {cloth,metal,plain,jewel,scales} from './mats.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
+import {oneFrame} from './elephant.js';
 const v=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Qt=()=>new THREE.Quaternion();
 const skinTex=new THREE.TextureLoader().load('models/skin.jpg');skinTex.colorSpace=THREE.SRGBColorSpace;skinTex.flipY=false;
 const cache={},get=(k,f)=>cache[k]??=f();
 // o: {wear:[parts], main, second, trim, skin}
 export function makeMan(gltf,o={}){
-  const g=clone(gltf.scene),b={},m={};g.traverse(n=>{if(n.isBone)b[n.name]=n;if(n.isMesh)m[n.name.slice(2)]=n;});
+  const g=clone(gltf.scene),b={},m={};g.traverse(n=>{if(n.isBone)b[n.name]=n;if(n.isMesh)m[n.name.slice(2)]=n;});oneFrame(m);
   const main=o.main||'#a3271b',sec=o.second||'#1f5a35',trim=o.trim||'#d09a35',wear=o.wear||['jacket','trousers','sash','skirt','wings','collar','crown','flames','cuffs'];
   const cl=c=>get('c'+c,()=>cloth(c)),gd=get('g'+trim,()=>{const k=metal(trim);k.side=THREE.DoubleSide;return k;}),tone=o.skin||'#d9b799';
   const jw=o.royal?get('jw',()=>jewel('#b8862f',46)):gd;const M={skin:get('s'+tone,()=>new THREE.MeshStandardMaterial({map:skinTex,color:tone,roughness:.6})),jacket:o.royal?get('sc'+main,()=>scales(main)):cl(main),trousers:cl(sec),skirt:cl(o.skirt||main),wings:gd,collar:jw,sash:o.royal?jw:cl(o.sash||trim),crown:o.royal?jw:o.wear?.includes('brim')&&!o.gold?cl(o.hat||'#5b2f1a'):gd,brim:o.gold?gd:cl(o.hat||'#5b2f1a'),wrap:cl(o.hat||sec),flames:gd,cuffs:jw,eyes:get('eye',()=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:.2}))};

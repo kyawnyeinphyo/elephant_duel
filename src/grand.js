@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {noise} from './noise.js';
 import {plain,cloth} from './mats.js';
+import {BARE} from './look.js';
 import {gold} from './props.js';
 import {time} from './world.js';
 import {AIR,SUN} from './render.js';
@@ -36,6 +37,12 @@ export function standard(c,h=8,ph=0){                                     // tal
   for(let i=0;i<q.count;i++){const x=q.getX(i)+l/2,u=x/l,y=q.getY(i);q.setXYZ(i,-x,y*(1-.82*u)+Math.sin(x*2.1+ph)*.16*u-.45*u*u,Math.sin(x*2.6+ph)*.26*u);}G.computeVertexNormals();const fl=new THREE.Mesh(G,cloth(c,{dirt:0,wave:1}));fl.position.y=h-.75;g.add(p,f,fl);g.traverse(o=>{o.castShadow=true;});return g;}
 // Poles never move: all of them become one mesh for the wood and one for the gold, and only the cloth stays apart
 export function planted(list,s){const W=[],F=[];let w,f;for(const g of list){g.updateMatrixWorld(true);const [a,b]=g.children;w=w||a.material;f=b.material;W.push(a.geometry.applyMatrix4(a.matrixWorld));F.push(b.geometry.applyMatrix4(b.matrixWorld));g.remove(a,b);}for(const [q,m] of[[W,w],[F,f]]){const o=new THREE.Mesh(mergeGeometries(q),m);o.castShadow=true;s.add(o);}}
+// Every flag, banner and pole as one mesh for each kind of stuff: aW = how far along the cloth, and where in the wave; aZ = which way it blows
+export function joined(list,s){const K=new Map(),up=new THREE.Vector3(),n=(q,c,k)=>new THREE.BufferAttribute(new Float32Array(c*k),k);let flag=null;
+  for(const g of list){g.updateMatrixWorld(true);const L=[];g.traverse(o=>{if(o.isMesh)L.push(o);});for(const o of L){const w=o.material.customProgramCacheKey()==='flag',q=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()),c=q.attributes.position.count,m=o.matrixWorld;for(const k in q.attributes)if(k!=='position'&&k!=='normal')q.deleteAttribute(k);
+      if(w){const W=n(q,c,2),Z=n(q,c,3),C=n(q,c,3),k=o.material.color,p=q.attributes.position;up.setFromMatrixColumn(m,2);for(let i=0;i<c;i++){W.setXY(i,Math.abs(p.getX(i)),m.elements[12]*1.7+m.elements[14]);Z.setXYZ(i,up.x,up.y,up.z);C.setXYZ(i,k.r,k.g,k.b);}q.setAttribute('aW',W);q.setAttribute('aZ',Z);q.setAttribute('color',C);flag??=cloth('#ffffff',{dirt:0,joined:1,vertexColors:true});}
+      q.applyMatrix4(m);const t=w?flag:o.material;if(!K.has(t))K.set(t,[]);K.get(t).push(q);}s.remove(g);}
+  for(const [m,l] of K){const o=new THREE.Mesh(mergeGeometries(l),m);o.castShadow=!BARE;o.receiveShadow=m===flag;o.frustumCulled=false;s.add(o);}}
 export function umbrella(h=2.6,r=.62,c='#c9bfa8'){const g=new THREE.Group(),L=(a,m)=>{const o=new THREE.Mesh(new THREE.LatheGeometry(V2(a),36),m);o.castShadow=o.receiveShadow=true;g.add(o);};L([[.02,0],[.02,h]],gold);L([[r,h-.22],[r*.96,h-.08],[r*.6,h+.10],[r*.12,h+.24]],plain(c,.85));L([[r*1.01,h-.36],[r*1.02,h-.20]],gold);L([[.06,h+.22],[.09,h+.28],[.03,h+.36],[.06,h+.44],[.001,h+.74]],gold);const d=[];for(let i=0;i<22;i++){const a=i/22*Math.PI*2;d.push(new THREE.SphereGeometry(.022,6,5).scale(1,1.7,1).translate(Math.cos(a)*r,h-.41,Math.sin(a)*r));}const o=new THREE.Mesh(mergeGeometries(d),gold);g.add(o);return g;}
 // ---- light-giving and flying things, drawn after the air
 const depthTest='float zz=texture2D(tZ,gl_FragCoord.xy*px).r*2.-1.;zz=2.*nf.x*nf.y/(nf.y+nf.x-zz*(nf.y-nf.x));';

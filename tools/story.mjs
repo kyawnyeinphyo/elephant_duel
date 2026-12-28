@@ -5,8 +5,9 @@
 //   force=tusk|life|nerve|sta empties the rival's meter 4 s into each bout, lose=n loses the first n bouts,
 //   fast=n lets n moments pass for each one drawn (for checking branches, not for timing),
 //   skip=1 presses the skip button, pause=1 pauses and resumes in the talk and in the bout, dawn=1 stops at dawn, reloads the page and goes on from there, from=dawn leaves the night out
+//   look=0|1|2 how rich the picture is (src/look.js)
 import {mkdirSync} from 'node:fs';import {browser,bout} from './player.mjs';
-const args=process.argv.slice(2),[dir,...rest]=/=/.test(args[0]||'')?['',...args]:args,o={ch:4,size:'1600x900',read:350,care:'wash,feed,ring',vow:1,after:1,lose:0,...Object.fromEntries(rest.map(x=>x.split('=')))},[w,h]=o.size.split('x').map(Number);if(dir)mkdirSync(dir,{recursive:true});
+const args=process.argv.slice(2),[dir,...rest]=/=/.test(args[0]||'')?['',...args]:args,o={ch:4,size:'1600x900',read:350,care:'wash,feed,ring',vow:1,after:1,lose:0,...Object.fromEntries(rest.map(x=>x.split('=')))},[w,h]=o.size.split('x').map(Number);if(dir)mkdirSync(dir,{recursive:true});const LK=o.look===undefined?'':'look='+o.look;
 const b=await browser(w,h,o.force?100:240,`story-${o.ch}-${o.from||''}-${o.force||'whole'}`);
 const play=async(o,bout)=>{if(o.fast>1){const g=()=>{const f=__g.cam3.render;__g.cam3.render=()=>{};for(let i=1;i<o.fast;i++)__g.frame(1/60);__g.cam3.render=f;requestAnimationFrame(g);};g();}
   const nap=t=>new Promise(r=>setTimeout(r,t)),K=(c,t='keydown')=>dispatchEvent(new KeyboardEvent(t,{code:c,key:c,bubbles:true,cancelable:true})),$=s=>document.querySelector(s),log=window.__log={lines:0,seen:[],bouts:[],care:[],t0:performance.now()},pic=async n=>{if(!o.pics)return;window.__pic=n;while(window.__pic)await nap(20);};
@@ -23,8 +24,8 @@ const play=async(o,bout)=>{if(o.fast>1){const g=()=>{const f=__g.cam3.render;__g
     if($('.say.on')&&!$('.opts.on')){const t=$('.say p').textContent;if(t!==last){last=t;log.lines++;if(o.pause&&!paused){paused=1;await nap(300);await esc();}await nap(+o.read);if(o.pics&&(o.all||log.lines%4===1))await pic('line'+String(log.lines).padStart(2,'0'));if(o.skip&&$('.skip.on')){log.seen.push('skip');$('.skip').click();continue;}K('Space');}else K('Space');await nap(120);}}};
 let on=true;(async()=>{while(on){const n=await b.run(()=>window.__pic||'');if(n&&dir){await b.picture(`${dir}/${n}.png`);await b.run(()=>{window.__pic='';});}await new Promise(r=>setTimeout(r,60));}})();
 b.late=async()=>console.log('so far',JSON.stringify(await b.run(()=>({mode:__g.mode(),...__log}))));
-await b.go(`http://localhost:${process.env.PORT||5250}`+'/');await new Promise(r=>setTimeout(r,500));if(!o.from)await b.run(()=>{localStorage.removeItem('duel4');localStorage.removeItem('duel-story');document.querySelector('.veil button[data-k="dawn"]')?.remove();});
-if(o.from){await b.run(ch=>localStorage.setItem('duel-story',JSON.stringify({done:{},at:{ch,care:{wash:1,feed:1,ring:.5},vow:'true'}})),String(o.ch));await b.go(`http://localhost:${process.env.PORT||5250}`+'/?dawn');}
+await b.go(`http://localhost:${process.env.PORT||5250}`+'/?'+LK);await new Promise(r=>setTimeout(r,500));if(!o.from)await b.run(()=>{localStorage.removeItem('duel4');localStorage.removeItem('duel-story');document.querySelector('.veil button[data-k="dawn"]')?.remove();});
+if(o.from){await b.run(ch=>localStorage.setItem('duel-story',JSON.stringify({done:{},at:{ch,care:{wash:1,feed:1,ring:.5},vow:'true'}})),String(o.ch));await b.go(`http://localhost:${process.env.PORT||5250}`+'/?dawn&'+LK);}
 let r=await b.run(play,{...o,pics:!!dir,resumed:o.from?1:0},bout);console.log(JSON.stringify(r,null,1));
-if(r?.dawn){await b.go(`http://localhost:${process.env.PORT||5250}`+'/?again');await new Promise(r=>setTimeout(r,500));r=await b.run(play,{...o,pics:!!dir,resumed:1},bout);console.log(JSON.stringify(r,null,1));}
+if(r?.dawn){await b.go(`http://localhost:${process.env.PORT||5250}`+'/?again&'+LK);await new Promise(r=>setTimeout(r,500));r=await b.run(play,{...o,pics:!!dir,resumed:1},bout);console.log(JSON.stringify(r,null,1));}
 on=false;console.log(b.errors?b.errors+' errors':'no errors');await b.close(b.errors||!r?.page?1:0);
