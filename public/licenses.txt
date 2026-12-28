@@ -1,10 +1,11 @@
 Fonts: Myanmar Kuttar and Myanmar Gantgaw, (c) 2014 Danh Hong, SIL Open Font License 1.1. Full text: fonts/Kuttar-OFL.txt and fonts/Gantgaw-OFL.txt
 
-three.js
+three.js and meshoptimizer (the model decoder)
 
 The MIT License
 
 Copyright © 2010-2026 three.js authors
+Copyright (c) 2016-2026 Arseny Kapoulkine (meshoptimizer)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

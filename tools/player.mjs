@@ -1,10 +1,10 @@
 // Shared by play.mjs and story.mjs: a headless Chrome of its own, and a pair of hands that see a third of a second late.
 import {spawn} from 'node:child_process';import {writeFileSync,mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
-const nap=t=>new Promise(r=>setTimeout(r,t));
+const MAC=process.platform==='darwin',nap=t=>new Promise(r=>setTimeout(r,t));
 // name: a profile kept between runs, so that shaders are compiled once; leave it out for a first visit
 export async function browser(w,h,limit,name){
   const port=9850+Math.floor(Math.random()*4000),home=name?join(tmpdir(),'elephant-duel-'+name):mkdtempSync(join(tmpdir(),'elephant-duel-'));
-  const ch=spawn(process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new',`--remote-debugging-port=${port}`,`--user-data-dir=${home}`,'--use-angle=d3d11','--ignore-gpu-blocklist','--mute-audio','--autoplay-policy=no-user-gesture-required','about:blank'],{stdio:'ignore'});
+  const ch=spawn(process.env.CHROME||(MAC?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'C:/Program Files/Google/Chrome/Application/chrome.exe'),['--headless=new',`--remote-debugging-port=${port}`,`--user-data-dir=${home}`,'--use-angle='+(MAC?'metal':'d3d11'),'--ignore-gpu-blocklist','--mute-audio','--autoplay-policy=no-user-gesture-required','about:blank'],{stdio:'ignore'});
   const o={errors:0,async close(code=0){clearTimeout(late);const gone=new Promise(r=>ch.once('exit',r));ch.kill();await Promise.race([gone,nap(1500)]);if(!name)try{rmSync(home,{recursive:true,force:true,maxRetries:4});}catch{}process.exit(code);}},late=setTimeout(async()=>{console.log(`GAVE UP after ${limit} s`);await Promise.race([o.late?.(),nap(1500)]);o.close(1);},limit*1000);
   let t;for(let i=0;i<100&&!t;i++)try{t=await(await fetch(`http://127.0.0.1:${port}/json/new?about:blank`,{method:'PUT'})).json();}catch{await nap(100);}
   const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const on={};o.cmd=(method,params={})=>new Promise(r=>{on[++id]=r;ws.send(JSON.stringify({id,method,params}));});

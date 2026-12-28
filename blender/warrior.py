@@ -78,4 +78,4 @@ for s in 'LR':                                                          # eyebal
     c0=J[f'eye.{s}'][0];v,f=grid([[(c0[0]-.0015+.0122*np.cos(b),c0[1]+.0122*np.sin(b)*np.cos(a),c0[2]+.0122*np.sin(b)*np.sin(a)) for a in np.linspace(0,2*np.pi,17)] for b in np.linspace(.01,2.4,16)]);r=np.repeat(np.linspace(.01,2.4,16),17)
     ev.append((v,f));ec.append(np.where((r<.22)[:,None],[.01,.008,.006],np.where((r<.50)[:,None],[.05,.022,.01],[.62,.55,.48])))
 v,f=join(*ev);parts.append(dict(name='eyes',V=v,F=f,W=one(len(v),'head'),C=np.concatenate(ec)))
-write(os.path.join(H,'..','public','models','man.glb'),B,parts)
+write(os.path.join(H,'..','models','man.glb'),B,parts)

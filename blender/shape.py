@@ -2,7 +2,7 @@
 Reference: outline of a 253 cm bull (Wikimedia Commons, "Asian elephant size comparison"), and for girth the weight formula
 weight = 0.93 x girth^2 x height / 10000 in Chapman et al. 2016 with that bull's 3.1 t."""
 import json,struct,sys,os,numpy as np
-f=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','public','models','elephant.glb')
+f=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','models','elephant.glb')
 d=open(f,'rb').read();n=struct.unpack('<I',d[12:16])[0];j=json.loads(d[20:20+n]);b=d[28+n:]
 def mesh(k): m=[m for m in j['meshes'] if m['name'].endswith(k)][0];a=j['accessors'][m['primitives'][0]['attributes']['POSITION']];v=j['bufferViews'][a['bufferView']];p=np.frombuffer(b,np.float32,a['count']*3,v['byteOffset']).reshape(-1,3);return np.stack([p[:,0],-p[:,2],p[:,1]],1)
 V=mesh('skin');E=mesh('earL');at=lambda x,w=.04:V[abs(V[:,0]-x)<w];low=lambda z,w=.03:V[abs(V[:,2]-z)<w]

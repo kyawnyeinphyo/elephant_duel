@@ -1,7 +1,7 @@
 """Asian war bull, 2.9 m at the shoulder, rigged. blender -b -P blender/elephant.py
 Proportions follow the outline of a 253 cm bull (skeleton drawing, Wikimedia Commons "Asian elephant size comparison") and side photographs,
 all as shares of shoulder height: head top 1.05, belly .37-.49, chest to rump .95, forefoot across .16. docs/03-materials.md lists them; blender/shape.py checks them."""
-import sys,os;H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H);OUT=os.environ.get('DRAFT') or os.path.join(H,'..','public','models')   # DRAFT=<folder>: a coarse, quick one to look at
+import sys,os;H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H);OUT=os.environ.get('DRAFT') or os.path.join(H,'..','models')   # DRAFT=<folder>: a coarse, quick one to look at
 import numpy as np
 from kit import *
 TR=[(1.99,2.42,.325),(2.13,2.10,.292),(2.20,1.78,.260),(2.225,1.47,.226),(2.23,1.17,.190),(2.23,.88,.155),(2.25,.62,.124),(2.31,.42,.094),(2.44,.33,.072)]

@@ -1,6 +1,7 @@
 // Everything that stands on the field, shared by the picture (scene.js) and the game (game.js).
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {makeElephant} from './elephant.js';
 import {makeMan} from './man.js';
 import {POSES} from './poses.js';
@@ -9,6 +10,7 @@ import {world,sky,dust,time} from './world.js';
 import {Camera3,GLOW} from './render.js';
 import {city,woods,standard,planted,umbrella,ribbon,ribbons,fires,sparks,clods} from './grand.js';
 import {plain,cloth} from './mats.js';
+import {spare} from './noise.js';
 export const v=(x,y,z)=>new THREE.Vector3(x,y,z),UP=v(0,1,0);
 export const BLUE={main:'#1a2a42',second:'#23222c',trim:'#a07a34',sash:'#6e5424',hat:'#1e2a40'},RED={main:'#64190f',second:'#1d3526',trim:'#a8782e',sash:'#7c5a22',hat:'#5a1c12'};
 // put a long thing in the man's own frame: base point, direction; returns point at distance along it
@@ -17,7 +19,8 @@ export const held=(m,s,o,dir)=>{const h=m.b['grip'+s];o.quaternion.copy(m.gq('ha
 export const toHand=(m,s,p)=>m.hand(s,p.clone().add(v(-.055,-.02,0)));
 export const UPV=UP;
 export async function open(o={}){
-  if(o.glow)GLOW.set(...o.glow).normalize();const L=new GLTFLoader(),[el,man,horse,farEl,...far]=await Promise.all(['elephant','man','horse','farelephant','far0','far1','far2'].map(n=>L.loadAsync(`models/${n}.glb`)));
+  if(o.lite)spare();
+  if(o.glow)GLOW.set(...o.glow).normalize();const L=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),[el,man,horse,farEl,...far]=await Promise.all(['elephant','man','horse','farelephant','far0','far1','far2'].map(n=>L.loadAsync(`models/${o.lite?'lite/':''}${n}.glb`)));
   const r=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:!!o.still,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;document.body.append(r.domElement);
   const s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(o.fov||30,1,.5,600);world(s);const town=city(s,o.city),wild=woods(s);
   const env=new THREE.PMREMGenerator(r),es=new THREE.Scene();es.add(sky());s.environment=env.fromScene(es,.01,.1,600).texture;s.environmentIntensity=.95;const cam3=new Camera3(r,cam,o.lite),fx=new THREE.Scene();

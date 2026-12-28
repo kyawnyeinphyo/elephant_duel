@@ -2,7 +2,7 @@
 import sys,os;H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H)
 import numpy as np
 from kit import *
-O=lambda n:os.path.join(H,'..','public','models',n+'.glb')
+O=lambda n:os.path.join(H,'..','models',n+'.glb')
 def save(name,F,N,lo,hi,h,extra=(),sm=2,dec=0):
     V,Q=F.mesh(lo,hi,h);V=smooth(V,Q,V,sm,.4);V,Q=decimate(V,Q,dec) if dec else (V,Q);n=F.normal(V,h*.4);W=F.weights(V,N,.03);ao=F.ao(V,n);ix=W.argmax(1);C=np.stack([ao,ix/16,ix*0],1)
     P=[dict(name='body',V=V,F=Q,W=np.ones((len(V),1)),N=n,C=C)]+[dict(name=k,V=v,F=f,W=np.ones((len(v),1))) for k,(v,f) in extra];write(O(name),[('root',None,(0,0,0))],P)

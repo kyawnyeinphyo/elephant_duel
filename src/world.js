@@ -1,23 +1,24 @@
 // Sky, churned field, distant hill with a pagoda, dust. Light comes low from the right, as in the reference painting.
 import * as THREE from 'three';
-import {noise} from './noise.js';
+import {noise,LITE} from './noise.js';
 import {metal,plain,flagT} from './mats.js';
 import {AIR,SUN,GLOW,NIGHT,MOOD} from './render.js';
 export const time=flagT;
 // Evening sky after the dry-season wind: high broken cloud lit from the edge, dust band along the horizon, one smoke column
-export const sky=()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(480,64,40),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthTest:false,uniforms:{uT:time,uNt:NIGHT,uMd:MOOD,uSun:{value:GLOW}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 d;uniform float uT;${noise}${AIR}
+// a phone draws it last, and only where nothing stands in front
+export const sky=()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(480,64,40),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthTest:LITE,uniforms:{uT:time,uNt:NIGHT,uMd:MOOD,uSun:{value:GLOW}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 d;uniform float uT;${noise}${AIR}
 float cl(vec2 p){vec3 q=vec3(p,uT*.006);float a=fbm(q*.55+3.),b=fbm(q*1.5+fbm(q*.9)*1.6),c=fbm(q*5.1+b*2.);return smoothstep(.46,.74,a*.55+b*.38+c*.17);}
 void main(){vec3 n=normalize(d);float h=max(n.y,.0),s=max(0.,dot(n,uSun));vec3 k=mix(vec3(.50,.42,.36),mix(vec3(.20,.30,.46),vec3(.05,.11,.25),smoothstep(.15,.8,h)),smoothstep(.0,.26,h));k+=vec3(1.25,.72,.30)*(.32*pow(s,4.)+.55*pow(s,24.)*1.);
  vec2 p=n.xz/(n.y+.16)*1.15;float c=cl(p),e=cl(p+normalize(uSun.xz)*.16),th=smoothstep(.25,.95,c);vec3 lit=mix(vec3(.74,.55,.42),vec3(2.9,1.45,.52),pow(s,2.5)*.9+.08),sh=vec3(.085,.095,.14)+vec3(.42,.16,.045)*pow(s,3.);k=mix(k,mix(lit,sh,clamp(th*.75+(e-c)*1.1+.12,0.,1.)),c*.96*smoothstep(.015,.14,n.y));
  float x=n.x*1.2/max(.3,-n.z),sm=smoothstep(.42,.70,fbm(vec3(x*6.+h*5.,h*11.-uT*.03,3.)))*exp(-pow((x+.46+h*.5)/(.05+h*.30),2.))*smoothstep(.40,.12,h);k=mix(k,vec3(.075,.062,.06)+airCol(n)*.10,sm*.72);
  k*=mix(vec3(1.),uMd.rgb,.85);float hz=exp(-max(n.y,0.)*13./(.6+.4*uMd.w));k=mix(k,airCol(n),hz*.93);if(n.y<0.)k=mix(airCol(n),vec3(.20,.13,.075),smoothstep(0.,-.12,n.y));
- if(uNt>0.){vec3 g=n*170.,i=floor(g);float st=step(.9925,h31(i))*smoothstep(.42,.0,length(fract(g)-.5))*(.4+.9*h31(i+7.));st*=.7+.3*sin(uT*3.+h31(i)*600.);vec3 q=mix(vec3(.012,.017,.034),vec3(.0035,.006,.016),smoothstep(.0,.6,h))+vec3(.85,.9,1.)*st*smoothstep(.06,.35,h)*(1.-c)*.9;q+=vec3(.05,.065,.10)*c*(.18+1.3*pow(s,10.))*smoothstep(.02,.2,h);q+=vec3(1.5,1.55,1.5)*smoothstep(.99945,.9996,s)*(1.-.6*c)+vec3(.10,.12,.16)*pow(s,260.);q=mix(q,airCol(n),hz*.9);k=mix(k,q,uNt);}gl_FragColor=vec4(k,1.);}`}));m.frustumCulled=false;m.renderOrder=-10;return m;};
+ if(uNt>0.){vec3 g=n*170.,i=floor(g);float st=step(.9925,h31(i))*smoothstep(.42,.0,length(fract(g)-.5))*(.4+.9*h31(i+7.));st*=.7+.3*sin(uT*3.+h31(i)*600.);vec3 q=mix(vec3(.012,.017,.034),vec3(.0035,.006,.016),smoothstep(.0,.6,h))+vec3(.85,.9,1.)*st*smoothstep(.06,.35,h)*(1.-c)*.9;q+=vec3(.05,.065,.10)*c*(.18+1.3*pow(s,10.))*smoothstep(.02,.2,h);q+=vec3(1.5,1.55,1.5)*smoothstep(.99945,.9996,s)*(1.-.6*c)+vec3(.10,.12,.16)*pow(s,260.);q=mix(q,airCol(n),hz*.9);k=mix(k,q,uNt);}gl_FragColor=vec4(k,1.);}`}));m.frustumCulled=false;m.renderOrder=LITE?10:-10;return m;};
 export function world(scene){
   scene.add(sky());
   const g=new THREE.PlaneGeometry(260,200,260,200).rotateX(-Math.PI/2),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,Math.sin(x*.21)*Math.cos(z*.17)*.10+Math.max(0,-z-30)*.012+Math.sin(x*1.7+z)*.02);}g.computeVertexNormals();
   const gm=new THREE.MeshStandardMaterial({roughness:1});gm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;'+noise+'float gH(vec3 p){float t=vn(p*vec3(3.1,1.,3.1));return fbm(p*vec3(1.3,1.,1.6))*1.3+smoothstep(.35,.75,t)*.35+fbm(p*8.)*.45+smoothstep(0.,.35,crack(p*9.))*.10;}').replace('#include <map_fragment>',`vec3 w=vec3(vW.x,0.,vW.z);float a=fbm(w*.35),b=fbm(w*1.9+5.),c=fbm(w*11.),pb=smoothstep(.0,.35,crack(w*9.));vec3 k=mix(vec3(.105,.068,.042),vec3(.235,.160,.098),smoothstep(.3,.7,a*.5+b*.5));k=mix(k,vec3(.30,.215,.135),smoothstep(.5,.8,c)*.55);k=mix(k,vec3(.13,.115,.055),smoothstep(.56,.70,fbm(w*.6+30.))*.6*c*1.6);k*=mix(.72,1.,pb);diffuseColor.rgb=k*(.75+.4*c);`)
-      .replace('#include <normal_fragment_maps>','vec3 qx=dFdx(vW),qy=dFdy(vW);float h0=gH(vW);vec2 dh=vec2(gH(vW+qx)-h0,gH(vW+qy)-h0)*.20;vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float dt=dot(px,r1);normal=normalize(abs(dt)*normal-sign(dt)*(dh.x*r1+dh.y*r2));');};
+      .replace('#include <normal_fragment_maps>','vec3 qx=dFdx(vW),qy=dFdy(vW);float h0=gH(vW);vec2 dh='+(LITE?'vec2(dFdx(h0),dFdy(h0))':'vec2(gH(vW+qx)-h0,gH(vW+qy)-h0)')+'*.20;vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float dt=dot(px,r1);normal=normalize(abs(dt)*normal-sign(dt)*(dh.x*r1+dh.y*r2));');};
   const G=new THREE.Mesh(g,gm);G.receiveShadow=true;scene.add(G);
   // tree line
   const tg=new THREE.IcosahedronGeometry(1,2),tm=plain('#2c2f1a',1),T=new THREE.InstancedMesh(tg,tm,420),o=new THREE.Object3D();let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;

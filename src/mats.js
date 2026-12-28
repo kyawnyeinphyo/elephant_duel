@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {noise} from './noise.js';
+import {noise,LITE} from './noise.js';
 // Adds the bind-pose position (vP), so patterns stay glued to skin and cloth while the bones move.
 export function patch(m,frag,uniforms={},key=''){
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,uniforms);
@@ -13,7 +13,8 @@ const C=c=>new THREE.Color(c);
 const hideH=`float crackN(vec3 p){p-=.5;vec3 i=floor(p),f=fract(p);float a=9.,b=9.;for(int k=0;k<8;k++){vec3 g=vec3(k&1,(k>>1)&1,k>>2),r=g+h33(i+g)-.5-f;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
 float hideH(vec3 q){float tr=smoothstep(2.2,2.5,q.x)*smoothstep(2.35,1.9,q.y);vec3 s=mix(q*vec3(30.,40.,30.),q*vec3(13.,58.,13.),tr);s+=2.*vec3(vn(q*3.),vn(q*3.+9.),vn(q*3.+17.));
  return smoothstep(0.,.20,crackN(s))*.55+smoothstep(0.,.26,crackN(s*2.6+3.))*.25+vn(q*vec3(5.,11.,5.))*1.6+vn(q*vec3(2.5,4.,2.5))*1.5;}`;
-const bumpBy=(h,k,h0)=>`{vec3 qx=dFdx(vP),qy=dFdy(vP),px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);float h0=${h0||h+'(vP)'},fw=1.-smoothstep(.01,.045,length(qx)+length(qy));vec2 dh=vec2(${h}(vP+qx)-h0,${h}(vP+qy)-h0)*${k}*(.25+.75*fw);
+// slopes shared by four dots look like specks, so a phone presses them flatter, and nearly flat far away
+const bumpBy=(h,k,h0)=>`{vec3 qx=dFdx(vP),qy=dFdy(vP),px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);float h0=${h0||h+'(vP)'},fw=1.-smoothstep(.01,.045,length(qx)+length(qy));vec2 dh=${LITE?'vec2(dFdx(h0),dFdy(h0))':`vec2(${h}(vP+qx)-h0,${h}(vP+qy)-h0)`}*${k}*${LITE?'(.06+.60*fw)':'(.25+.75*fw)'};
  vec3 r1=cross(py,normal),r2=cross(normal,px);float dt=dot(px,r1)*faceDirection;normal=normalize(abs(dt)*normal-sign(dt)*(dh.x*r1+dh.y*r2));}`;
 // uJ: where loose flesh and cloth have swung to, set by the springs in rig.js
 const LOOSE='uniform vec3 uJ;';
